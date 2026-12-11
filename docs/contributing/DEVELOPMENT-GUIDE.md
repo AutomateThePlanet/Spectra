@@ -130,8 +130,9 @@ The page follows the layout of the BELLATRIX docs (docs.bellatrix.solutions): gr
 the right from 1280 px (a collapsed "Documentation menu" above the band on smaller screens). Two parts come from
 other repositories; do not edit them by hand:
 
-- The header is a copy of the automatetheplanet.com header. `node docs/scripts/sync-atp-header.mjs` regenerates
-  `_includes/atp_header.html` and `assets/css/atp-header.css` from the Automate-The-Planet-Website-v2 repository.
+- The header menu is a copy of the automatetheplanet.com menu. `node docs/scripts/sync-atp-header.mjs` regenerates
+  `_includes/atp_nav.html` from the rendered ATP header (the ATP repo's `dist/index.html`, or the live homepage).
+  `_includes/atp_footer.html` follows the ATP footer columns by hand: update it when the ATP footer changes.
 - Code blocks (`assets/css/codeblock.css`, `assets/js/codeblock.js`) are the same files on automatetheplanet.com,
   bellatrix.solutions and the BELLATRIX docs: copy button, "Show more" for blocks over 20 lines, AA colours.
   Their test checks every built page that has a code block, at 1440 and 390 px, and fails on any block without that

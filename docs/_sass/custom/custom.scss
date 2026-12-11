@@ -12,7 +12,7 @@
 @use "tokens" as t;
 
 $bp-md: 50rem;        // just-the-docs "md" (800px): mobile header below this
-$bp-nav-full: 1500px; // full ATP nav fits in the header row from here (see REPORT.md)
+$bp-nav-full: 1840px; // full ATP nav fits in the header row from here: the Dec 2026 menu (9 items) needs ~1820px (measured 2026-12-11; 1500px overflowed by up to 177px already)
 $bp-side: 62.5rem;    // 1000px
 $docs-green: #378371; // heading band of the BELLATRIX docs: production #3d917d darkened in the same hue to 4.52:1 with white (AA)
 

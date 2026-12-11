@@ -67,4 +67,7 @@ Full text of every documentation page in one file: https://automatetheplanet.git
 - [SPECTRA product page](https://www.automatetheplanet.com/spectra/): product overview on automatetheplanet.com
 - [What is SPECTRA? AI-native test case generation](https://www.automatetheplanet.com/what-is-spectra-ai-native-test-case-generation/): launch article
 - [BELLATRIX](https://bellatrix.solutions): open-source test automation framework; BELLATRIX Agent links automated tests to SPECTRA test case IDs
-- [Automate The Planet](https://www.automatetheplanet.com): the company behind SPECTRA and BELLATRIX
+- [Automate The Planet](https://www.automatetheplanet.com/): the company behind SPECTRA and BELLATRIX
+- [Testimize](https://www.automatetheplanet.com/testimize/): generates boundary, pairwise and combinatorial test data
+- [Test Automation & QA Teams](https://www.automatetheplanet.com/services/test-automation-and-qa-teams/): Automate The Planet test automation services for web, mobile, desktop and API
+- [Trainings](https://www.automatetheplanet.com/trainings/): Automate The Planet trainings in test automation and AI in QA

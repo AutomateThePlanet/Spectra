@@ -42,5 +42,5 @@ checkout"**. Using Copilot, Cursor or another agent? Run `spectra init --agent <
 {% include spectra_card.html page="execution-agents.md" %}
 </div>
 
-SPECTRA is part of the [Automate The Planet](https://www.automatetheplanet.com) tools, with
+SPECTRA is part of the [Automate The Planet](https://www.automatetheplanet.com/) tools, with
 [BELLATRIX](https://bellatrix.solutions) for test automation.
