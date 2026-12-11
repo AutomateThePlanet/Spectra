@@ -57,3 +57,12 @@ docs-design-reference/
 .claude/settings.local.json
 # local audit output (screenshots, link lists, prepared files)
 audit-report/
+
+# Internal working notes: kept outside the public repo (WORKING_COWORK/Spectra-internal)
+/FINDINGS-*.md
+/INVESTIGATION-*.md
+/PROGRESS-multi-agent.md
+/VERIFICATION-spec-071.md
+/PROJECT-KNOWLEDGE.md
+/architecture-v5.md
+/spectra-token-economy-specs.zip

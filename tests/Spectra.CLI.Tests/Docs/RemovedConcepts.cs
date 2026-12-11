@@ -50,8 +50,6 @@ internal static class RemovedConcepts
         "docs/specs/",
         "docs/investigation/",
         "docs/analysis/",
-        "architecture-v5.md",
-        "PROJECT-KNOWLEDGE.md",
         "CHANGELOG.md",
         "specs/",
     ];

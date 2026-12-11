@@ -29,4 +29,3 @@ Tests: `tests/Spectra.Core.Tests/`, `tests/Spectra.CLI.Tests/`, `tests/Spectra.E
 | Customize prompts, profiles, branding | [`docs/customization.md`](docs/customization.md) |
 | Contribute | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Feature specifications | [`specs/`](specs/) (one directory per feature, numbered 001..NNN) |
-| History (v1, superseded) | [`PROJECT-KNOWLEDGE.md`](PROJECT-KNOWLEDGE.md), [`architecture-v5.md`](architecture-v5.md) |

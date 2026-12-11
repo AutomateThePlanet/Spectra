@@ -32,16 +32,6 @@ public sealed class DocsRemovedConceptsGuardTests
     }
 
     [Fact]
-    public void HistoricalFiles_AreMarked()
-    {
-        foreach (var file in new[] { "PROJECT-KNOWLEDGE.md", "architecture-v5.md" })
-        {
-            var head = string.Join('\n', RepoFiles.Lines(RepoFiles.Read(file)).Take(6));
-            Assert.Contains("Historical document", head, StringComparison.Ordinal);
-        }
-    }
-
-    [Fact]
     public void ReadmeQuickStart_CommandsExist()
     {
         var section = RepoFiles.Section(RepoFiles.Read("README.md"), "## Quick Start");
