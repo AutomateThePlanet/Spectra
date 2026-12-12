@@ -2,6 +2,8 @@
 // always match automatetheplanet.com. Only the menu: the header itself (SPECTRA logo, search, "Get SPECTRA" button,
 // white bar) is SPECTRA's own (_includes/atp_header.html, header_custom.html, custom.scss).
 //   node docs/scripts/sync-atp-header.mjs [path-to-Automate-The-Planet-Website-v2]
+// The ATP repo path comes from the argument, else the ATP_WEBSITE_DIR environment variable; with neither (or no
+// dist/index.html there) the script reads the live homepage.
 // Source: the RENDERED menu, because Header.astro builds Services / Industries / Tools from
 // src/data/site-structure.ts at build time: the ATP repo's dist/index.html when it exists (after `npm run build`
 // there), otherwise the live https://www.automatetheplanet.com/ homepage.
@@ -15,12 +17,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ATP = path.resolve(process.argv[2] || 'C:/Users/angel/OneDrive/WORKING_COWORK/Automate-The-Planet-Website-v2');
+const ATP_DIR = process.argv[2] || process.env.ATP_WEBSITE_DIR || '';
+const ATP = ATP_DIR ? path.resolve(ATP_DIR) : '';
 const DOCS = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const SITE = 'https://www.automatetheplanet.com';
 
-const distIndex = path.join(ATP, 'dist/index.html');
-const fromDist = fs.existsSync(distIndex);
+const distIndex = ATP ? path.join(ATP, 'dist/index.html') : '';
+const fromDist = !!distIndex && fs.existsSync(distIndex);
 const src = fromDist ? fs.readFileSync(distIndex, 'utf8') : await (await fetch(SITE + '/')).text();
 const menuStart = src.indexOf('<ul id="menu-main"');
 if (menuStart < 0) throw new Error(`#menu-main not found in ${fromDist ? distIndex : SITE + '/'}`);
