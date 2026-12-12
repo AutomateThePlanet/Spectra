@@ -9,15 +9,15 @@
 
 ### User Story 1 - Generate tests on a large documentation corpus without context-window failure (Priority: P1)
 
-A QA engineer working on a project with 500+ documentation files runs `spectra ai generate --suite SM_GSG_Topics` to generate tests for one product area. Today this fails with a hard `400 prompt token count of 204224 exceeds the limit of 128000` error because the analyzer loads the full document index regardless of which suite was requested. After this change, the analyzer loads only the index entries for the requested suite, the request fits well inside the model's context window, and the command completes end-to-end.
+A QA engineer working on a project with 500+ documentation files runs `spectra ai generate --suite Guides_Topics` to generate tests for one product area. Today this fails with a hard `400 prompt token count of 204224 exceeds the limit of 128000` error because the analyzer loads the full document index regardless of which suite was requested. After this change, the analyzer loads only the index entries for the requested suite, the request fits well inside the model's context window, and the command completes end-to-end.
 
 **Why this priority**: This is the headline bug. Large-corpus projects cannot use AI test generation at all today. Fixing it unblocks the primary user workflow.
 
-**Independent Test**: Run `spectra ai generate --suite POS_UG_Topics --analyze-only` against the reported 541-document project and observe that (a) no token-limit error occurs and (b) the prompt size logged for the analyzer is well under the 128K context window.
+**Independent Test**: Run `spectra ai generate --suite App_UG_Topics --analyze-only` against the reported 541-document project and observe that (a) no token-limit error occurs and (b) the prompt size logged for the analyzer is well under the 128K context window.
 
 **Acceptance Scenarios**:
 
-1. **Given** a project with 541 documents indexed across 12 suites, **When** the user runs `spectra ai generate --suite POS_UG_Topics --analyze-only`, **Then** the command completes without retries, the analyzer prompt stays under 30,000 tokens, and a behavior analysis is produced.
+1. **Given** a project with 541 documents indexed across 12 suites, **When** the user runs `spectra ai generate --suite App_UG_Topics --analyze-only`, **Then** the command completes without retries, the analyzer prompt stays under 30,000 tokens, and a behavior analysis is produced.
 2. **Given** the same project, **When** the user runs `spectra ai generate` without any suite filter and the combined load exceeds the configured prompt budget, **Then** the command fails fast with an actionable message that lists the available suites with their token estimates and suggests narrowing with `--suite` — never with the raw 400 token-limit error.
 3. **Given** a small project (under 100 documents), **When** the user runs `spectra ai generate` without a suite filter, **Then** the manifest plus all suites still fit in budget and the command behaves identically to today.
 
@@ -41,7 +41,7 @@ An existing SPECTRA user with a populated `docs/_index.md` from a prior release 
 
 ### User Story 3 - Keep archived and release-notes docs out of analyzer input by default (Priority: P2)
 
-A team has historical documentation under `RD_Topics/Old/` (release notes from prior versions) and `legacy/` directories. They want those docs to stay in the project corpus and be visible to coverage reports, but they don't want the AI analyzer wasting context budget scanning them for testable behaviors. With the new defaults, those documents are still indexed and counted, but the suites containing them are flagged as "skip analysis" and excluded from analyzer-facing prompts. A team that disagrees with the defaults can opt in per-document via frontmatter or globally by editing config.
+A team has historical documentation under `Reference_Topics/Old/` (release notes from prior versions) and `legacy/` directories. They want those docs to stay in the project corpus and be visible to coverage reports, but they don't want the AI analyzer wasting context budget scanning them for testable behaviors. With the new defaults, those documents are still indexed and counted, but the suites containing them are flagged as "skip analysis" and excluded from analyzer-facing prompts. A team that disagrees with the defaults can opt in per-document via frontmatter or globally by editing config.
 
 **Why this priority**: Reduces noise in real projects and recovers a meaningful slice of the context budget. Important for the long-term value of the feature, but the bug-fix in P1 ships even without this.
 
@@ -49,7 +49,7 @@ A team has historical documentation under `RD_Topics/Old/` (release notes from p
 
 **Acceptance Scenarios**:
 
-1. **Given** a project with documents in `RD_Topics/Old/`, `legacy/`, `archive/`, and `release-notes/` directories, **When** the indexer runs with defaults, **Then** those suites are present in the manifest with a "skip analysis" flag and a recorded reason, and the analyzer does not load them.
+1. **Given** a project with documents in `Reference_Topics/Old/`, `legacy/`, `archive/`, and `release-notes/` directories, **When** the indexer runs with defaults, **Then** those suites are present in the manifest with a "skip analysis" flag and a recorded reason, and the analyzer does not load them.
 2. **Given** a document inside an excluded directory that the user explicitly wants analyzed, **When** the user adds `analyze: true` to its frontmatter and re-indexes, **Then** that document is included in analyzer input on the next run.
 3. **Given** a user who wants to disable a default exclusion entirely, **When** they remove the pattern from `coverage.analysis_exclude_patterns` in config and re-index, **Then** the previously-excluded suite drops its skip flag and starts feeding the analyzer.
 4. **Given** any indexer run, **When** archived suites are skipped from analysis, **Then** coverage analysis still considers those documents (they may still have linked tests), so coverage metrics are unaffected.
@@ -68,7 +68,7 @@ When a generation run fails with the new "narrow with `--suite`" error, the user
 
 1. **Given** an indexed project, **When** the user runs `spectra docs list-suites`, **Then** all suites are displayed with their ID, document count, token estimate, and whether they are skipped from analysis.
 2. **Given** the same project, **When** the user runs `spectra docs list-suites --output-format json`, **Then** the same information is emitted as machine-readable JSON.
-3. **Given** a known suite ID, **When** the user runs `spectra docs show-suite SM_GSG_Topics`, **Then** the suite's index file content is printed to stdout.
+3. **Given** a known suite ID, **When** the user runs `spectra docs show-suite Guides_Topics`, **Then** the suite's index file content is printed to stdout.
 
 ---
 
@@ -153,7 +153,7 @@ When a generation run fails with the new "narrow with `--suite`" error, the user
 
 ### Measurable Outcomes
 
-- **SC-001**: A 541-document project running `spectra ai generate --suite POS_UG_Topics --analyze-only` completes end-to-end with zero retries and a logged analyzer prompt size under 30,000 tokens (down from the current 204,000-token failure).
+- **SC-001**: A 541-document project running `spectra ai generate --suite App_UG_Topics --analyze-only` completes end-to-end with zero retries and a logged analyzer prompt size under 30,000 tokens (down from the current 204,000-token failure).
 - **SC-002**: For a typical-sized suite (50–150 documents), the analyzer prompt overhead from index content drops by at least 70% compared to today's single-file index.
 - **SC-003**: Indexing the same project completes in no more than 1.5× the wall-clock time of the legacy single-file indexer (small per-file IO overhead is acceptable).
 - **SC-004**: Migration of a legacy single-file index to the new layout is fully automatic on first run after upgrade, atomic on failure (legacy file untouched, no partial layout), idempotent on success, and reversible by restoring the preserved backup file.
@@ -165,7 +165,7 @@ When a generation run fails with the new "narrow with `--suite`" error, the user
 
 - Legacy `docs/_index.md` files are auto-generated artifacts, so no user has hand-edits worth preserving; a single-version cutover (with a backup file for safety) is acceptable, mirroring how Spec 026 handled the `docs/requirements/` → `docs/criteria/` rename.
 - The default prompt-budget cap (used by the pre-flight check) sits comfortably below the model's 128K context window to leave room for the response, the prompt template, and ancillary content (existing-test frontmatter, coverage snapshot, technique guidance).
-- Suite identifiers preserve directory casing (e.g., `SM_GSG_Topics` rather than `sm_gsg_topics`) to match filesystem conventions and existing user habits with the `--suite` flag.
+- Suite identifiers preserve directory casing (e.g., `Guides_Topics` rather than `sm_gsg_topics`) to match filesystem conventions and existing user habits with the `--suite` flag.
 - Documentation suites and test suites are independent concepts: the indexer does not reject a documentation suite identifier that has no matching test suite under `tests/`. Coverage analysis surfaces the mismatch naturally.
 - The introspection commands (`list-suites`, `show-suite`) are deferrable to a later phase; the headline bug fix and migration ship without them.
 - Per-document spillover (additional fine-grained index files for suites that individually exceed the prompt budget) is included in this spec as a structural design point so the follow-up Spec 041 (iterative behavior analysis) does not need to introduce new file shapes — but Spec 041 itself is out of scope here.

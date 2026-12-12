@@ -172,7 +172,7 @@ No shared blocking work: each fix's helper lives in its own story. US3 builds on
 
 - [X] T025 [P] [US4] Write tests/Spectra.Core.Tests/Git/RenameHistoryCaseTests.cs (comparer seam: `StringComparer.OrdinalIgnoreCase` and `Ordinal` passed explicitly).
   - Ignoring case:
-    - `docs/Store-Manager/Setup.md` vs history `docs/store-manager/setup.md → docs/guides/setup.md` → target `docs/guides/setup.md`;
+    - `docs/User-Guide/Setup.md` vs history `docs/user-guide/setup.md → docs/guides/setup.md` → target `docs/guides/setup.md`;
     - two history paths differing only in case (`docs/Setup.md → x.md`, `docs/setup.md → y.md`) → `ambiguous rename`;
     - an exact match plus an other-case match → `ambiguous rename`;
     - a chain whose second step was recorded with other casing → followed;
@@ -180,7 +180,7 @@ No shared blocking work: each fix's helper lives in its own story. US3 builds on
   - Exact (`Ordinal`): the different-case lookups find nothing (`no rename found …`).
   Update tests/Spectra.Core.Tests/Git/RenameHistoryTests.cs for the `PathAt` tuple result.
 - [X] T026 [P] [US4] Write tests/Spectra.CLI.Tests/Commands/Git/CaseRenameTests.cs (`[CaseInsensitiveGitFact]`, `CriteriaCommands` collection):
-  - git records `docs/store-manager/setup.md`; a test refs `docs/Store-Manager/Setup.md#Quotas` (it resolves on this file system), baselined; the file is renamed to `docs/guides/Setup-Guide.md` → triage RELINK `renamed to docs/guides/Setup-Guide.md`, and `relink-sources` writes `docs/guides/Setup-Guide.md#Quotas` (git's casing);
+  - git records `docs/user-guide/setup.md`; a test refs `docs/User-Guide/Setup.md#Quotas` (it resolves on this file system), baselined; the file is renamed to `docs/guides/Setup-Guide.md` → triage RELINK `renamed to docs/guides/Setup-Guide.md`, and `relink-sources` writes `docs/guides/Setup-Guide.md#Quotas` (git's casing);
   - history with `docs/Setup.md → docs/x.md` then `docs/setup.md → docs/y.md` and a ref `docs/SETUP.md#Quotas` → REMOVED `not found; ambiguous rename`;
   - bootstrap: the ref casing differs from git's, and the file was renamed after the date → `--from-date` baselines the old content (triage LOAD on the number change).
 - [X] T027 [US4] Implement:
@@ -288,8 +288,8 @@ T036 cli-reference  T037 usage  T038 CHANGELOG  T039 CLAUDE.md
 - **Quickstart (T041)**, built CLI, scratch repositories, all as documented: (1) a clone without submodules → one
   REMOVED group `docs/sub … submodule not checked out …` and the note; after `git submodule update --init` → UNCHANGED;
   (2) a planted `git.exe` (a copy of `whoami.exe`) and `git.cmd` in the clone never ran; (3) with the superproject's
-  `GIT_DIR` / `GIT_INDEX_FILE` set, a rename inside the submodule is RELINK; (4) `docs/Store-Manager/Setup.md#Setup` for
-  git's `docs/store-manager/setup.md`, renamed → RELINK `renamed to docs/guides/Setup-Guide.md`; (5) `--from-date`
+  `GIT_DIR` / `GIT_INDEX_FILE` set, a rename inside the submodule is RELINK; (4) `docs/User-Guide/Setup.md#Setup` for
+  git's `docs/user-guide/setup.md`, renamed → RELINK `renamed to docs/guides/Setup-Guide.md`; (5) `--from-date`
   leaves a 67%-similar rename unbaselined (`file did not exist at …`), `--min-similarity 60` follows it back (triage LOAD
   `numbers: 10gb→50gb`), `--min-similarity` without `--from-*` → `INVALID_ARGUMENTS`; (6) no `index.lock` anywhere;
   `git status` shows only SPECTRA's files (and the fixture's own submodule commit).

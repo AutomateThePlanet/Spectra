@@ -402,8 +402,8 @@ What 2.5.0 and 2.6.0 (Specs 078–103) change for you, in short — the sections
   `GIT_INDEX_FILE`, `GIT_CONFIG_PARAMETERS` …) SPECTRA's calls read the outer repository, so renames in submodules
   vanished, and injected config could become the execution identity. Every git process now gets the environment
   without those variables.
-- **Renames are found when only the casing differs.** On Windows and macOS a ref like `docs/Store-Manager/Setup.md`
-  for a file git records as `docs/store-manager/setup.md` is now matched ignoring case (git's casing in the new ref;
+- **Renames are found when only the casing differs.** On Windows and macOS a ref like `docs/User-Guide/Setup.md`
+  for a file git records as `docs/user-guide/setup.md` is now matched ignoring case (git's casing in the new ref;
   two paths differing only in case are `ambiguous rename`), in relinking and in the bootstrap. Linux stays exact.
 - **The bootstrap uses the chosen threshold and reports a failed history read.** `source-baseline --init --from-*`
   accepts `--min-similarity` (50–100, as for `relink-sources`; also in the JSON `from`), and a failed "renames since"

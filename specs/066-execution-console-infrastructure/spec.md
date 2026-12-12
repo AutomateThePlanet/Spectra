@@ -238,7 +238,7 @@ and functional; then issue the explicit stop command and confirm the server ends
 - **A run already exists or can be started**: the primary scenarios assume the engineer starts (or has
   started) a run; the console's job is to *drive* it. (Starting a run from the console is supported by the
   same engine but the recording loop is the focus.)
-- **Spectra's report styling is the canonical visual language** for the page; the RMH/Next.js runner
+- **Spectra's report styling is the canonical visual language** for the page; a consumer project's Next.js runner
   informed only the interaction model (per-test buttons, comment, screenshot), not the look.
 - **Polling is sufficient** for liveness for a single local user; no streaming/push transport is needed.
 - **Primary platform is Windows** (macOS secondary); the detached-launch mechanism must be validated on

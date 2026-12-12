@@ -18,9 +18,9 @@ public class RenameHistoryCaseTests
     [Fact]
     public void IgnoringCase_ADifferentlyCasedPath_FindsGitsRename_WithGitsTargetCasing()
     {
-        var history = History(IgnoreCase, ("docs/store-manager/setup.md", "docs/guides/Setup-Guide.md"));
+        var history = History(IgnoreCase, ("docs/user-guide/setup.md", "docs/guides/Setup-Guide.md"));
 
-        var (target, reason) = history.ForwardCandidate("docs/Store-Manager/Setup.md", p => p == "docs/guides/Setup-Guide.md");
+        var (target, reason) = history.ForwardCandidate("docs/User-Guide/Setup.md", p => p == "docs/guides/Setup-Guide.md");
 
         Assert.Null(reason);
         Assert.Equal("docs/guides/Setup-Guide.md", target);
@@ -53,9 +53,9 @@ public class RenameHistoryCaseTests
     [Fact]
     public void Exact_ADifferentlyCasedPath_FindsNothing()
     {
-        var history = History(Exact, ("docs/store-manager/setup.md", "docs/guides/setup.md"));
+        var history = History(Exact, ("docs/user-guide/setup.md", "docs/guides/setup.md"));
 
-        Assert.Equal((null, "no rename found at 90% similarity"), history.ForwardCandidate("docs/Store-Manager/Setup.md", _ => true));
+        Assert.Equal((null, "no rename found at 90% similarity"), history.ForwardCandidate("docs/User-Guide/Setup.md", _ => true));
     }
 
     [Fact]

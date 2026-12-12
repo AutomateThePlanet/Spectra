@@ -93,7 +93,7 @@ Both `LegacyIndexMigrator.ClassifyExclusion` and `DocumentIndexService.ClassifyE
 
 ## What's next — Phase 4 (User Story 1: Bug fix)
 
-Phase 4 is **the bug-fix release**. Goal: `spectra ai generate --suite POS_UG_Topics --analyze-only` against a 541-doc project completes without the 400 token-limit error.
+Phase 4 is **the bug-fix release**. Goal: `spectra ai generate --suite App_UG_Topics --analyze-only` against a 541-doc project completes without the 400 token-limit error.
 
 Recommended order:
 

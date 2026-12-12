@@ -18,7 +18,7 @@ UTF-8 without BOM. JSON pretty-printed with 2-space indent for readability in Gi
   "generated_at": "2026-04-29T15:00:00Z",
   "checksums": {
     "docs/checkout.md": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
-    "docs/requirements/gitbook-repo/docs/SM_GSG_Topics/manage-items/standard-items/setting-up-standard-items.md": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    "docs/requirements/product-docs/docs/Guides_Topics/items/standard/setting-up-standard-items.md": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
   }
 }
 ```

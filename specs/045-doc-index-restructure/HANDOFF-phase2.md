@@ -56,17 +56,17 @@ Numbered for cross-reference. All are tracked inline in `tasks.md` next to the r
 
 ### D-1: legacy 541-doc fixture is a 30-doc stand-in (T001)
 
-The user-reported real `_index.md` (~378 KB / 5,001 lines / 541 docs) was not available in this session. A **synthetic representative file** (30 docs across 12 suites with the same per-doc entry shape and a `<!-- SPECTRA_INDEX_CHECKSUMS -->` block) was committed instead, plus a README explaining how to swap in the real file. The stand-in is sufficient to compile and shape Phase 3 tests against, but the LegacyIndexMigratorTests cases that hard-code "12 suites" / "145 SM_GSG_Topics docs" / "541 checksums" will need either (a) the real file dropped in, or (b) their expected counts updated to match the stand-in (12 suites still hold; doc counts and checksum counts will be lower).
+The user-reported real `_index.md` (~378 KB / 5,001 lines / 541 docs) was not available in this session. A **synthetic representative file** (30 docs across 12 suites with the same per-doc entry shape and a `<!-- SPECTRA_INDEX_CHECKSUMS -->` block) was committed instead, plus a README explaining how to swap in the real file. The stand-in is sufficient to compile and shape Phase 3 tests against, but the LegacyIndexMigratorTests cases that hard-code "12 suites" / "145 Guides_Topics docs" / "541 checksums" will need either (a) the real file dropped in, or (b) their expected counts updated to match the stand-in (12 suites still hold; doc counts and checksum counts will be lower).
 
 **Action for next session**: drop the real file at `tests/TestFixtures/legacy_index_541docs/_index.md` if it surfaces. If not, write Phase 3 tests against the stand-in's actual counts and add a separate "real file" test that's skipped/conditional via `[Fact(Skip="...")]`-style guard until the real file is present.
 
 ### D-2: directory-default rule is "first segment under local_dir, period" (T020)
 
-The spec text in §3.5 has a couple of conflicting interpretations. The example `RD_Topics/Old/3-9-7.md` → `RD_Topics.Old` doesn't trivially fall out of either of the algorithms I tried; it conflicts with the headline use case `spectra ai generate --suite SM_GSG_Topics` (which expects everything under `SM_GSG_Topics/` to be one suite, including `SM_GSG_Topics/manage-items/standard-items/`).
+The spec text in §3.5 has a couple of conflicting interpretations. The example `Reference_Topics/Old/3-9-7.md` → `Reference_Topics.Old` doesn't trivially fall out of either of the algorithms I tried; it conflicts with the headline use case `spectra ai generate --suite Guides_Topics` (which expects everything under `Guides_Topics/` to be one suite, including `Guides_Topics/items/standard/`).
 
-Phase 2 ships the simplest rule that matches the headline UX: **suite ID = the first path segment beneath `local_dir`**. The dot-joined nested IDs (`RD_Topics.Old`) require Phase 5's exclusion-pattern matcher to recognize the archived sub-tree as its own suite. The `SuiteResolver` API is stable; only the internal `ResolveOne` method needs Phase 5 changes.
+Phase 2 ships the simplest rule that matches the headline UX: **suite ID = the first path segment beneath `local_dir`**. The dot-joined nested IDs (`Reference_Topics.Old`) require Phase 5's exclusion-pattern matcher to recognize the archived sub-tree as its own suite. The `SuiteResolver` API is stable; only the internal `ResolveOne` method needs Phase 5 changes.
 
-**Action for Phase 5 (T058)**: pass `IReadOnlyList<string> exclusionPatterns` into `SuiteResolver.Resolve` (currently absent). When a doc's path matches a pattern, its suite ID becomes `{first-segment}_{pattern-segment}` (or `{first-segment}.{pattern-segment}` — pick one and document). The `RD_Topics_Old` form in `spec.md` §3.1 example layout suggests the underscore variant.
+**Action for Phase 5 (T058)**: pass `IReadOnlyList<string> exclusionPatterns` into `SuiteResolver.Resolve` (currently absent). When a doc's path matches a pattern, its suite ID becomes `{first-segment}_{pattern-segment}` (or `{first-segment}.{pattern-segment}` — pick one and document). The `Reference_Topics_Old` form in `spec.md` §3.1 example layout suggests the underscore variant.
 
 ### D-3: PreFlightTokenChecker estimates against legacy `_index.md` for now (T022, per user direction)
 
@@ -121,7 +121,7 @@ Recommended order for Phase 3:
 
 Critical Phase-3 dependencies on Phase 2 deviations:
 - D-1 (stand-in fixture) means the real-file assertions in T024 will need test-counts adjusted.
-- D-2 (suite resolver) means migration of the stand-in will produce 12 suites including a single `RD_Topics` (not `RD_Topics` + `RD_Topics.Old`). That's actually correct for a Phase 3 ship — the archive-flagging happens in Phase 5.
+- D-2 (suite resolver) means migration of the stand-in will produce 12 suites including a single `Reference_Topics` (not `Reference_Topics` + `Reference_Topics.Old`). That's actually correct for a Phase 3 ship — the archive-flagging happens in Phase 5.
 - D-4 (no SpectraException) means migration error messages should use plain `InvalidOperationException` for now; introduce the typed class in Phase 4 if desired.
 
 ## Test commands

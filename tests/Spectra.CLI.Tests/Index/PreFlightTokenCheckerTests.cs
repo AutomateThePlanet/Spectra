@@ -47,8 +47,8 @@ public class PreFlightTokenCheckerTests
         var checker = new PreFlightTokenChecker();
         var suites = new[]
         {
-            new SuiteTokenEstimate("SM_GSG_Topics", 10_877),
-            new SuiteTokenEstimate("RD_Topics", 9_911),
+            new SuiteTokenEstimate("Guides_Topics", 10_877),
+            new SuiteTokenEstimate("Reference_Topics", 9_911),
         };
 
         var ex = Assert.Throws<PreFlightBudgetExceededException>(() =>
@@ -61,10 +61,10 @@ public class PreFlightTokenCheckerTests
         Assert.Equal(200_000, ex.EstimatedTokens);
         Assert.Equal(96_000, ex.BudgetTokens);
         Assert.Equal(2, ex.OverflowingSuites.Count);
-        Assert.Contains("SM_GSG_Topics", ex.Message);
-        Assert.Contains("RD_Topics", ex.Message);
+        Assert.Contains("Guides_Topics", ex.Message);
+        Assert.Contains("Reference_Topics", ex.Message);
         // Spec 100 F4: the suggestion names a real command and the real key (was `--analyze-only`, `ai.analysis.…`).
-        Assert.Contains("spectra ai compile-analysis-prompt --suite <suite> --doc-suite SM_GSG_Topics", ex.Message);
+        Assert.Contains("spectra ai compile-analysis-prompt --suite <suite> --doc-suite Guides_Topics", ex.Message);
         Assert.DoesNotContain("--analyze-only", ex.Message);
         Assert.Contains("Or raise analysis.max_prompt_tokens", ex.Message);
         Assert.DoesNotContain("ai.analysis.", ex.Message);

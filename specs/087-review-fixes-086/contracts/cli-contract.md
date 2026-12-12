@@ -18,7 +18,7 @@ Refs into a submodule that isn't checked out fold into one group per suite and s
 by `update.group_size`. Their ref item is:
 
 ```json
-{"ref": "docs/requirements/gitbook-repo", "state": "REMOVED", "submodule": true}
+{"ref": "docs/requirements/product-docs", "state": "REMOVED", "submodule": true}
 ```
 
 `submodule` is an optional key, present only on these items (like 086's `target`). The `removed` list stays one entry

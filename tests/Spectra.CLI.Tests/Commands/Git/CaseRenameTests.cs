@@ -26,12 +26,12 @@ public sealed class CaseRenameTests : IDisposable
     [CaseInsensitiveGitFact]
     public async Task ADifferentlyCasedRef_IsRelinked_WithGitsCasing()
     {
-        _ws.WriteDoc("docs/store-manager/setup.md", StorageDoc());
+        _ws.WriteDoc("docs/user-guide/setup.md", StorageDoc());
         _ws.Commit("one");
-        _ws.WriteTest("storage", "TC-101", ["docs/Store-Manager/Setup.md#Quotas"]); // resolves on this file system
+        _ws.WriteTest("storage", "TC-101", ["docs/User-Guide/Setup.md#Quotas"]); // resolves on this file system
         await _ws.InitBaselineAsync();
         _ws.Commit("baseline");
-        _ws.Move("docs/store-manager/setup.md", "docs/guides/Setup-Guide.md");
+        _ws.Move("docs/user-guide/setup.md", "docs/guides/Setup-Guide.md");
         _ws.Commit("rename");
 
         var triage = await _ws.TriageAsync();
@@ -67,9 +67,9 @@ public sealed class CaseRenameTests : IDisposable
     [CaseInsensitiveGitFact]
     public async Task Bootstrap_FollowsTheRenameBack_WhenTheRefsCasingDiffers()
     {
-        _ws.WriteDoc("docs/store-manager/setup.md", StorageDoc());
+        _ws.WriteDoc("docs/user-guide/setup.md", StorageDoc());
         _ws.Commit("one", Day1);
-        _ws.Move("docs/store-manager/setup.md", "docs/guides/Setup-Guide.md");
+        _ws.Move("docs/user-guide/setup.md", "docs/guides/Setup-Guide.md");
         _ws.Edit("docs/guides/Setup-Guide.md", "10GB", "50GB");
         _ws.Commit("rename and change", Day3);
         _ws.WriteTest("storage", "TC-101", ["docs/Guides/setup-guide.md#Quotas"]); // resolves on this file system

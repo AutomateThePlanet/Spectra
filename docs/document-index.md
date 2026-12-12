@@ -237,12 +237,12 @@ prompt size before your session sends it to the model. If the estimate exceeds `
 ```text
 Analyzer prompt would be ~187,234 tokens, exceeding the configured 96,000-token budget.
 Candidate suites (sorted by token cost):
-  SM_GSG_Topics       10,877 tokens
-  RD_Topics            9,911 tokens
-  POS_UG_Topics        7,400 tokens
+  Guides_Topics       10,877 tokens
+  Reference_Topics     9,911 tokens
+  App_UG_Topics        7,400 tokens
   ... 9 more ...
 Suggested:
-  spectra ai compile-analysis-prompt --suite <suite> --doc-suite SM_GSG_Topics
+  spectra ai compile-analysis-prompt --suite <suite> --doc-suite Guides_Topics
 Or raise analysis.max_prompt_tokens in spectra.config.json.
 ```
 

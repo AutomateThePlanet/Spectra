@@ -66,8 +66,8 @@ spectra docs list-suites --output-format json --no-interaction --verbosity quiet
 ```json
 {
   "suites": [
-    { "id": "cm_ug_topics", "document_count": 37, "tokens_estimated": 18232, "skip_analysis": false, ... },
-    { "id": "POS_UG_Topics", "document_count": 89, "tokens_estimated": 29367, "skip_analysis": false, ... }
+    { "id": "contacts_ug_topics", "document_count": 37, "tokens_estimated": 18232, "skip_analysis": false, ... },
+    { "id": "App_UG_Topics", "document_count": 89, "tokens_estimated": 29367, "skip_analysis": false, ... }
   ],
   "total_suites": 10,
   "total_documents": 539

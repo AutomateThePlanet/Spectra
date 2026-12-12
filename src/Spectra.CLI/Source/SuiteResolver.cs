@@ -10,7 +10,7 @@ namespace Spectra.CLI.Source;
 /// <remarks>
 /// Phase 2 scope: directory-default rule = first path segment beneath
 /// <c>source.local_dir</c>. Pattern-aware splitting (e.g., flagging
-/// <c>RD_Topics/Old/</c> as its own <c>RD_Topics_Old</c> suite) is wired in
+/// <c>Reference_Topics/Old/</c> as its own <c>Reference_Topics_Old</c> suite) is wired in
 /// Phase 5 once <see cref="ExclusionPatternMatcher"/> exists. Frontmatter
 /// validation regex is enforced now via <see cref="DocSuiteEntry.IdRegex"/>.
 /// </remarks>

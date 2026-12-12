@@ -51,7 +51,7 @@ Don't skip ahead. Phase 2 is the bug fix; Phase 1 is the safety net that lets Ph
 Drop the user-reported file at `tests/TestFixtures/legacy_index_541docs/_index.md` (378 KB). Add a sibling `README.md` documenting provenance. The migration test reads it, runs `MigrateAsync`, and asserts:
 - New layout exists at the expected path.
 - Manifest lists 12 suites.
-- `SM_GSG_Topics` index file has 145 entries.
+- `Guides_Topics` index file has 145 entries.
 - Checksum store has 541 entries.
 - Legacy file renamed to `_index.md.bak`.
 
@@ -65,7 +65,7 @@ spectra docs index --output-format json | jq '.migration'
 # {"performed": true, "suitesCreated": 12, ...}
 
 # Run analyzer scoped to one suite
-spectra ai generate --suite POS_UG_Topics --analyze-only --output-format json
+spectra ai generate --suite App_UG_Topics --analyze-only --output-format json
 
 # Verify analyzer prompt size (Phase 2 logs this)
 grep "ANALYSIS START" .spectra/logs/*.log

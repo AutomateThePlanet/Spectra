@@ -45,7 +45,7 @@
 
 ## R-004 — Suite ID casing & sanitization
 
-**Decision**: **Preserve the directory name's casing** (e.g., `SM_GSG_Topics`, not `sm_gsg_topics`). Sanitize by replacing `/` with `.`, trimming leading/trailing dots, and rejecting frontmatter values that contain spaces or path separators.
+**Decision**: **Preserve the directory name's casing** (e.g., `Guides_Topics`, not `sm_gsg_topics`). Sanitize by replacing `/` with `.`, trimming leading/trailing dots, and rejecting frontmatter values that contain spaces or path separators.
 
 **Rationale**:
 - Spec §7 Q1 recommends preserving casing — matches filesystem and existing `--suite` argument habits.
@@ -93,12 +93,12 @@
 
 **Rationale**:
 - 80K leaves clear headroom against the 96K pre-flight budget (R-005). A single suite hitting spillover is genuinely rare on real projects per spec §6 — this is insurance for one-giant-suite projects, not the common path.
-- Sanitization for the spillover filename: replace path separators with `__` and strip the `.md` extension before appending `.index.md`. So `RD_Topics/Old/3-9-7.md` becomes `docs/_index/docs/RD_Topics__Old__3-9-7.index.md`. Reversible enough to debug, deterministic.
+- Sanitization for the spillover filename: replace path separators with `__` and strip the `.md` extension before appending `.index.md`. So `Reference_Topics/Old/3-9-7.md` becomes `docs/_index/docs/Reference_Topics__Old__3-9-7.index.md`. Reversible enough to debug, deterministic.
 - Spec 041 will consume `spillover_files`; this spec freezes the format so 041 doesn't need a follow-up shape change.
 
 **Alternatives considered**:
-- *Sub-directory layout `docs/_index/docs/RD_Topics/Old/3-9-7.index.md`*: rejected — leaves empty intermediate directories that complicate cleanup and look like a parallel doc tree on disk.
-- *Per-suite chunked files (`SM_GSG_Topics.part1.index.md`, `.part2.index.md`)*: rejected — Spec 041 wants per-doc granularity for cross-batch dedup; chunks defeat that.
+- *Sub-directory layout `docs/_index/docs/Reference_Topics/Old/3-9-7.index.md`*: rejected — leaves empty intermediate directories that complicate cleanup and look like a parallel doc tree on disk.
+- *Per-suite chunked files (`Guides_Topics.part1.index.md`, `.part2.index.md`)*: rejected — Spec 041 wants per-doc granularity for cross-batch dedup; chunks defeat that.
 
 ## R-008 — Backwards-compat: `source.doc_index` (single-file path)
 
@@ -118,12 +118,12 @@
 
 **Rationale**:
 - Avoids one-doc suites like `SUMMARY` becoming their own group (the user would have ~50 trivial groups in a typical GitBook export).
-- One-level-up is enough: deeply-nested unique files like `SM_GSG_Topics/manage-items/standard-items/setting-up-standard-items.md` already get rolled up to `SM_GSG_Topics` because every intermediate directory only has one match in the leaf.
+- One-level-up is enough: deeply-nested unique files like `Guides_Topics/items/standard/setting-up-standard-items.md` already get rolled up to `Guides_Topics` because every intermediate directory only has one match in the leaf.
 - The edge case from spec §3.5 examples (`SUMMARY.md` → `_root`) is preserved.
 
 **Alternatives considered**:
 - *One-doc directories become their own suite*: rejected — produces noise and bloats the manifest.
-- *Always roll up to top-level segment under `local_dir`*: rejected — too aggressive; would merge `RD_Topics` and `RD_Topics/Old/` into one suite and lose the exclusion-pattern hook.
+- *Always roll up to top-level segment under `local_dir`*: rejected — too aggressive; would merge `Reference_Topics` and `Reference_Topics/Old/` into one suite and lose the exclusion-pattern hook.
 
 ## R-010 — Test fixture for the 541-doc real case
 
@@ -153,7 +153,7 @@
 
 **Alternatives considered**:
 - *Embed selection inside `BehaviorAnalyzer`*: rejected — three call sites duplicate the logic.
-- *Selection by exact path match instead of suite ID*: rejected — users type `--suite SM_GSG_Topics`, not `--suite docs/requirements/gitbook-repo/docs/SM_GSG_Topics`.
+- *Selection by exact path match instead of suite ID*: rejected — users type `--suite Guides_Topics`, not `--suite docs/requirements/product-docs/docs/Guides_Topics`.
 
 ## R-012 — Default value for `coverage.analysis_exclude_patterns` and breaking-change risk
 

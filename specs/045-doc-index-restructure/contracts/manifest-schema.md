@@ -20,34 +20,34 @@ total_documents: 541
 total_words: 158516
 total_tokens_estimated: 205825
 groups:
-  - id: SM_GSG_Topics
-    title: Store Manager Getting Started
-    path: docs/requirements/gitbook-repo/docs/SM_GSG_Topics
+  - id: Guides_Topics
+    title: Getting Started Guide
+    path: docs/requirements/product-docs/docs/Guides_Topics
     document_count: 145
     tokens_estimated: 10877
     skip_analysis: false
     excluded_by: none
-    index_file: groups/SM_GSG_Topics.index.md
-  - id: RD_Topics_Old
+    index_file: groups/Guides_Topics.index.md
+  - id: Reference_Topics_Old
     title: Release Documentation (Archive)
-    path: docs/requirements/gitbook-repo/docs/RD_Topics/Old
+    path: docs/requirements/product-docs/docs/Reference_Topics/Old
     document_count: 30
     tokens_estimated: 3200
     skip_analysis: true
     excluded_by: pattern
     excluded_pattern: "**/Old/**"
-    index_file: groups/RD_Topics_Old.index.md
-  - id: SM_GSG_Topics_Spillover
-    title: Store Manager Getting Started (Spilled)
-    path: docs/requirements/gitbook-repo/docs/SM_GSG_Topics
+    index_file: groups/Reference_Topics_Old.index.md
+  - id: Guides_Topics_Spillover
+    title: Getting Started Guide (Spilled)
+    path: docs/requirements/product-docs/docs/Guides_Topics
     document_count: 145
     tokens_estimated: 95234
     skip_analysis: false
     excluded_by: none
-    index_file: groups/SM_GSG_Topics.index.md
+    index_file: groups/Guides_Topics.index.md
     spillover_files:
-      - docs/requirements/gitbook-repo/docs/SM_GSG_Topics/manage-items/standard-items/setting-up-standard-items.md
-      - docs/requirements/gitbook-repo/docs/SM_GSG_Topics/manage-items/serialized-items/setting-up-serialized-items.md
+      - docs/requirements/product-docs/docs/Guides_Topics/items/standard/setting-up-standard-items.md
+      - docs/requirements/product-docs/docs/Guides_Topics/items/tracked/setting-up-tracked-items.md
 ```
 
 ## Field rules

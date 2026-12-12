@@ -99,10 +99,10 @@ public class SpilloverWriterTests : IDisposable
     public void SanitizeSpilloverFileName_PreservesUnderscoresInOriginalPath()
     {
         var sanitized = DocumentIndexService.SanitizeSpilloverFileName(
-            "docs/SM_GSG_Topics/manage.md");
+            "docs/Guides_Topics/manage.md");
 
         // Single underscores in the original path stay single; only the path
         // separators become double underscores.
-        Assert.Equal("docs__SM_GSG_Topics__manage", sanitized);
+        Assert.Equal("docs__Guides_Topics__manage", sanitized);
     }
 }

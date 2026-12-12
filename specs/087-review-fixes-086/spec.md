@@ -21,7 +21,7 @@ Spec 086 added read-only git support: rename detection (the RELINK bucket and `r
 3. **An inherited git environment redirects every call.** Inside a git hook (or any shell with `GIT_DIR`,
    `GIT_WORK_TREE`, `GIT_INDEX_FILE` …), SPECTRA's `git -C <submodule>` calls read the outer repository instead.
 4. **A path whose casing differs from git's is never found.** On Windows and macOS a ref written
-   `docs/Store-Manager/Setup.md` opens a file that git records as `docs/store-manager/setup.md`; when that file is
+   `docs/User-Guide/Setup.md` opens a file that git records as `docs/user-guide/setup.md`; when that file is
    renamed, the exact-case history lookup misses it.
 5. **The bootstrap uses a fixed threshold and hides failures.** The "renames since" scan always uses 90% and treats a
    failed git call as "no renames", so a ref is silently read from the wrong path.
@@ -127,7 +127,7 @@ renamed, and the new ref uses git's casing.
 ref works today and should keep working after a rename.
 
 **Independent Test**: On a case-insensitive platform (or through the comparer seam), a ref
-`docs/Store-Manager/Setup.md` whose file git recorded as `docs/store-manager/setup.md` and then renamed is RELINK with
+`docs/User-Guide/Setup.md` whose file git recorded as `docs/user-guide/setup.md` and then renamed is RELINK with
 git's target casing; two history paths differing only in case are ambiguous.
 
 **Acceptance Scenarios**:
@@ -272,7 +272,7 @@ when git is absent.
 | T1 | FR-001–FR-005 | A superproject with a docs submodule, cloned without submodules (empty folder): every ref REMOVED with the F1 reason, one triage group per submodule, never RELINK, `relink-sources` lists them in `not_relinked`; a nested submodule not checked out; a checked-out submodule unaffected; a missing file in a checked-out submodule keeps the normal reasons; `update-ack` refuses; a fresh clone with no baselines at all → the triage note and the `--init` warning (plain and `--from-date`). Skill content: the F1 reason → initialise-and-re-run instruction (inline, never fenced), no review list, no `spectra-delete` hint, and the `--init` offer withheld while the note is present |
 | T2 | FR-006–FR-008 | The lookup as a pure function over PATH entries, the current folder and a file-existence check (table): a `git.exe` in the current folder is never chosen; empty, `.`, relative entries skipped; quoted entry accepted; first absolute match wins; none → unavailable. Source guard: neither git caller starts git by the bare name |
 | T3 | FR-009–FR-011 | With every F3 variable set in the test process, every recorded git call's environment lacks them and keeps `GIT_OPTIONAL_LOCKS=0` / `GIT_TERMINAL_PROMPT=0`; the execution identity uses the same helper; a real-repository run from a simulated pre-commit-hook environment finds the submodule's renames |
-| T4 | FR-012–FR-014 | Windows/macOS (or the comparer seam): `docs/Store-Manager/Setup.md` vs git's `docs/store-manager/setup.md`, renamed → RELINK with git's target casing; two history paths differing only in case → ambiguous; bootstrap path-at-point follows the rule. Linux: exact matching unchanged |
+| T4 | FR-012–FR-014 | Windows/macOS (or the comparer seam): `docs/User-Guide/Setup.md` vs git's `docs/user-guide/setup.md`, renamed → RELINK with git's target casing; two history paths differing only in case → ambiguous; bootstrap path-at-point follows the rule. Linux: exact matching unchanged |
 | T5 | FR-015–FR-017 | A doc renamed with edits below 90% is followed back with `--min-similarity 60`; a forced failing history call → `git history unavailable: …`; option validation and refusals match `relink-sources` |
 | T6 | FR-018–FR-020 | The 083/084 guard tests, the 086 git fixture tests and the no-git workspace behaviour stay green; the allowed subcommands are unchanged |
 

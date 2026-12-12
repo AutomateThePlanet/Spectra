@@ -11,15 +11,15 @@ public class SuiteResolverTests
         var resolver = new SuiteResolver();
         var docs = new[]
         {
-            new DiscoveredDoc("docs/SM_GSG_Topics/manage-items/standard-items.md"),
-            new DiscoveredDoc("docs/SM_GSG_Topics/manage-items/serialized-items.md"),
+            new DiscoveredDoc("docs/Guides_Topics/items/standard.md"),
+            new DiscoveredDoc("docs/Guides_Topics/items/tracked.md"),
         };
         var config = new SourceConfig { LocalDir = "docs/" };
 
         var result = resolver.Resolve(docs, config);
 
-        Assert.Equal("SM_GSG_Topics", result.Assignments["docs/SM_GSG_Topics/manage-items/standard-items.md"]);
-        Assert.Equal("SM_GSG_Topics", result.Assignments["docs/SM_GSG_Topics/manage-items/serialized-items.md"]);
+        Assert.Equal("Guides_Topics", result.Assignments["docs/Guides_Topics/items/standard.md"]);
+        Assert.Equal("Guides_Topics", result.Assignments["docs/Guides_Topics/items/tracked.md"]);
         Assert.Empty(result.Errors);
     }
 
@@ -41,13 +41,13 @@ public class SuiteResolverTests
         var resolver = new SuiteResolver();
         var docs = new[]
         {
-            new DiscoveredDoc("docs/RD_Topics/x.md", FrontmatterSuite: "custom-suite"),
+            new DiscoveredDoc("docs/Reference_Topics/x.md", FrontmatterSuite: "custom-suite"),
         };
         var config = new SourceConfig { LocalDir = "docs/" };
 
         var result = resolver.Resolve(docs, config);
 
-        Assert.Equal("custom-suite", result.Assignments["docs/RD_Topics/x.md"]);
+        Assert.Equal("custom-suite", result.Assignments["docs/Reference_Topics/x.md"]);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public class SuiteResolverTests
         var resolver = new SuiteResolver();
         var docs = new[]
         {
-            new DiscoveredDoc("docs/RD_Topics/x.md", FrontmatterSuite: "bad/suite"),
+            new DiscoveredDoc("docs/Reference_Topics/x.md", FrontmatterSuite: "bad/suite"),
         };
         var config = new SourceConfig { LocalDir = "docs/" };
 
@@ -64,7 +64,7 @@ public class SuiteResolverTests
 
         Assert.Single(result.Errors);
         Assert.Contains("bad/suite", result.Errors[0]);
-        Assert.Equal("RD_Topics", result.Assignments["docs/RD_Topics/x.md"]);
+        Assert.Equal("Reference_Topics", result.Assignments["docs/Reference_Topics/x.md"]);
     }
 
     [Theory]
@@ -87,19 +87,19 @@ public class SuiteResolverTests
     public void Resolve_ConfigOverride_UsedWhenFrontmatterAbsent()
     {
         var resolver = new SuiteResolver();
-        var docs = new[] { new DiscoveredDoc("docs/RD_Topics/x.md") };
+        var docs = new[] { new DiscoveredDoc("docs/Reference_Topics/x.md") };
         var config = new SourceConfig
         {
             LocalDir = "docs/",
             GroupOverrides = new Dictionary<string, string>
             {
-                ["docs/RD_Topics/x.md"] = "configured",
+                ["docs/Reference_Topics/x.md"] = "configured",
             },
         };
 
         var result = resolver.Resolve(docs, config);
 
-        Assert.Equal("configured", result.Assignments["docs/RD_Topics/x.md"]);
+        Assert.Equal("configured", result.Assignments["docs/Reference_Topics/x.md"]);
     }
 
     [Fact]
@@ -130,15 +130,15 @@ public class SuiteResolverTests
         var resolver = new SuiteResolver();
         var docs = new[]
         {
-            new DiscoveredDoc("docs/SM_GSG_Topics/x.md"),
-            new DiscoveredDoc("docs/cm_ug_topics/y.md"),
+            new DiscoveredDoc("docs/Guides_Topics/x.md"),
+            new DiscoveredDoc("docs/contacts_ug_topics/y.md"),
         };
         var config = new SourceConfig { LocalDir = "docs/" };
 
         var result = resolver.Resolve(docs, config);
 
-        Assert.Equal("SM_GSG_Topics", result.Assignments["docs/SM_GSG_Topics/x.md"]);
-        Assert.Equal("cm_ug_topics", result.Assignments["docs/cm_ug_topics/y.md"]);
+        Assert.Equal("Guides_Topics", result.Assignments["docs/Guides_Topics/x.md"]);
+        Assert.Equal("contacts_ug_topics", result.Assignments["docs/contacts_ug_topics/y.md"]);
     }
 
     [Fact]

@@ -109,9 +109,9 @@ public class LegacyIndexMigratorTests : IDisposable
         var record = await migrator.MigrateAsync(_tempDir, CreateConfig(), CreateCoverage());
 
         Assert.True(record.Performed);
-        // Stand-in: 13 suites (_root, SM_GSG_Topics, RD_Topics, IG_Topics,
-        // POS_UG_Topics, SM_UG_Topics, cm_ug_topics, LM_UG_Topics, NBP_Topics,
-        // SQL_Topics, release-notes, legacy, archive). When the real 541-doc
+        // Stand-in: 13 suites (_root, Guides_Topics, Reference_Topics, Install_Topics,
+        // App_UG_Topics, Admin_UG_Topics, contacts_ug_topics, Rewards_UG_Topics, Orders_Topics,
+        // Queries_Topics, release-notes, legacy, archive). When the real 541-doc
         // file is dropped in this should match the spec's "12 top-level
         // groups" claim — the difference is that the real corpus folds
         // release-notes/ into one of the topic groups.

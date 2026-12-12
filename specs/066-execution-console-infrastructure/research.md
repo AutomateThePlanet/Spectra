@@ -128,7 +128,7 @@ run state (no `localStorage`/`sessionStorage` of results, no export/import-as-st
 cascade is written too (`:317-322`); notes via `AppendNoteAsync` (`:193`). The only in-memory state is the
 warm `_queues` cache (`ExecutionEngine.cs:23`), which is **not** a store — a cold process rebuilds it
 DB-complete via `GetQueueAsync`→`ReconstructQueue` (spec 064). So "refresh loses nothing" is **free**: a
-reload just re-reads `GetStatusAsync`. This makes RMH's `localStorage` + export/import model unnecessary
+reload just re-reads `GetStatusAsync`. This makes a consumer project's `localStorage` + export/import model unnecessary
 (FR-003, SC-002).
 
 ---
@@ -153,7 +153,7 @@ visual language. The interactive page (status buttons, comment box, screenshot d
 
 **Rationale**: Visual consistency with reports (FR-007) without coupling the console to `ReportWriter`'s
 static assembly. The read-only test-detail panel **may** reuse `RenderTestContent` (`:827`) if convenient,
-but the page does not inherit `ReportWriter`'s structure. Explicitly **not** RMH Tailwind or any ATP
+but the page does not inherit `ReportWriter`'s structure. Explicitly **not** a consumer project's Tailwind styling or any ATP
 palette (FR-007). Fonts: Inter / JetBrains Mono, matching the report `<head>` (`:411`).
 
 ---

@@ -5,7 +5,7 @@
 
 ## Headline
 
-The reported `400 prompt token count of 204224 exceeds the limit of 128000` error is structurally fixed. Running `spectra ai generate --suite POS_UG_Topics` against a 500+ document corpus now:
+The reported `400 prompt token count of 204224 exceeds the limit of 128000` error is structurally fixed. Running `spectra ai generate --suite App_UG_Topics` against a 500+ document corpus now:
 
 1. Auto-migrates legacy `_index.md` to the v2 layout (manifest + per-suite + checksums) on first run.
 2. Loads only the requested suite's documents into the analyzer prompt.

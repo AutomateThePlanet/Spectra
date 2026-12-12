@@ -11,10 +11,10 @@ public class ExclusionPatternMatcherTests
     {
         var matcher = new ExclusionPatternMatcher(new[] { "**/Old/**" });
 
-        Assert.True(matcher.IsExcluded("docs/RD_Topics/Old/3-9-7.md", out var p));
+        Assert.True(matcher.IsExcluded("docs/Reference_Topics/Old/3-9-7.md", out var p));
         Assert.Equal("**/Old/**", p);
         Assert.True(matcher.IsExcluded("Old/anything.md", out _));
-        Assert.False(matcher.IsExcluded("docs/RD_Topics/3-51-12.md", out _));
+        Assert.False(matcher.IsExcluded("docs/Reference_Topics/3-51-12.md", out _));
     }
 
     [Fact]

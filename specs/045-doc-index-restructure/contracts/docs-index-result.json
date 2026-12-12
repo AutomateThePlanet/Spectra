@@ -76,12 +76,12 @@
       "manifest": "docs/_index/_manifest.yaml",
       "suites": [
         {
-          "id": "SM_GSG_Topics",
+          "id": "Guides_Topics",
           "documentCount": 145,
           "tokensEstimated": 10877,
           "skipAnalysis": false,
           "excludedBy": "none",
-          "indexFile": "docs/_index/groups/SM_GSG_Topics.index.md"
+          "indexFile": "docs/_index/groups/Guides_Topics.index.md"
         }
       ],
       "migration": {
@@ -89,7 +89,7 @@
         "legacyFile": "docs/_index.md.bak",
         "suitesCreated": 12,
         "documentsMigrated": 541,
-        "largestSuiteId": "SM_GSG_Topics",
+        "largestSuiteId": "Guides_Topics",
         "largestSuiteTokens": 10877,
         "warnings": []
       }

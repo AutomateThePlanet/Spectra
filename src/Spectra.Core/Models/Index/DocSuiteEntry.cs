@@ -56,7 +56,7 @@ public sealed class DocSuiteEntry
 
     /// <summary>
     /// Path within <c>doc_index_dir</c> to the suite's index file
-    /// (e.g., <c>groups/SM_GSG_Topics.index.md</c>).
+    /// (e.g., <c>groups/Guides_Topics.index.md</c>).
     /// </summary>
     [YamlMember(Alias = "index_file")]
     public string IndexFile { get; set; } = string.Empty;

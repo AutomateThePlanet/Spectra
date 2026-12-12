@@ -34,7 +34,7 @@ total_documents: 541
 total_words: 158516
 total_tokens_estimated: 205825
 groups:
-  - id: SM_GSG_Topics
+  - id: Guides_Topics
     ...
 ```
 
@@ -46,13 +46,13 @@ One suite within the manifest.
 |---|---|---|---|---|
 | `Id` | `string` | yes | — | Stable suite identifier. Sanitized; no slashes/spaces. |
 | `Title` | `string` | yes | — | Human-readable label. Derived by replacing `_`/`-` with spaces and title-casing if not overridden. |
-| `Path` | `string` | yes | — | Repo-relative path with forward slashes (e.g., `docs/requirements/gitbook-repo/docs/SM_GSG_Topics`). |
+| `Path` | `string` | yes | — | Repo-relative path with forward slashes (e.g., `docs/requirements/product-docs/docs/Guides_Topics`). |
 | `DocumentCount` | `int` | yes | — | Number of docs assigned to this suite. |
 | `TokensEstimated` | `int` | yes | — | Sum of per-doc estimates. |
 | `SkipAnalysis` | `bool` | yes | `false` | If true, AI analyzers exclude this suite by default. |
 | `ExcludedBy` | `string` | yes | `"none"` | One of `pattern`, `config`, `frontmatter`, `none`. |
 | `ExcludedPattern` | `string?` | no | `null` | When `ExcludedBy == "pattern"`, the matched glob. |
-| `IndexFile` | `string` | yes | — | Relative path within `_index/` (e.g., `groups/SM_GSG_Topics.index.md`). |
+| `IndexFile` | `string` | yes | — | Relative path within `_index/` (e.g., `groups/Guides_Topics.index.md`). |
 | `SpilloverFiles` | `IReadOnlyList<string>?` | no | `null` | When non-empty, lists the source-document repo-relative paths that have per-doc spillover index files. Phase 3 only. |
 
 **Validation**:
@@ -120,7 +120,7 @@ A typed error model embedded in `SpectraException` when the pre-flight check fai
 | `BudgetTokens` | `int` | yes | Configured `ai.analysis.max_prompt_tokens`. |
 | `EstimatedTokens` | `int` | yes | What the prompt would have cost. |
 | `OverflowingSuites` | `IReadOnlyList<(string Id, int Tokens)>` | yes | Sorted by tokens descending. |
-| `SuggestedFlags` | `IReadOnlyList<string>` | yes | E.g., `["--suite SM_GSG_Topics", "--analyze-only"]`. |
+| `SuggestedFlags` | `IReadOnlyList<string>` | yes | E.g., `["--suite Guides_Topics", "--analyze-only"]`. |
 
 The exception's `Message` is composed deterministically from these fields so it tests cleanly.
 

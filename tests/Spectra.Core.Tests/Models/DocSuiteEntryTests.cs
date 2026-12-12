@@ -6,8 +6,8 @@ public class DocSuiteEntryTests
 {
     [Theory]
     [InlineData("checkout")]
-    [InlineData("SM_GSG_Topics")]
-    [InlineData("RD_Topics.Old")]
+    [InlineData("Guides_Topics")]
+    [InlineData("Reference_Topics.Old")]
     [InlineData("a-b-c")]
     [InlineData("1234")]
     public void IdRegex_AcceptsValidIds(string id)

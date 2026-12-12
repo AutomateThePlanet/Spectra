@@ -310,7 +310,7 @@ Print one suite's index file content to stdout.
 
 ```bash
 spectra docs show-suite checkout
-spectra docs show-suite SM_GSG_Topics
+spectra docs show-suite Guides_Topics
 ```
 
 Errors with exit code 1 + the available-suites list if `<suite-id>` is unknown.
@@ -415,7 +415,7 @@ spectra docs topology --output-format json
 ```json
 {"command":"docs-topology","success":true,
  "owners":[{"root":".","is_submodule":false,"head":"<40 hex>","shallow":false,"referenced_docs":12},
-           {"root":"docs/requirements/gitbook-repo","is_submodule":true,"head":"<40 hex>","shallow":false,"referenced_docs":340}],
+           {"root":"docs/requirements/product-docs","is_submodule":true,"head":"<40 hex>","shallow":false,"referenced_docs":340}],
  "unowned":[{"doc":"/abs/path/shared/x.md","reason":"not in a git repository"}],"warnings":[]}
 ```
 
@@ -1222,7 +1222,7 @@ show up at the next triage:
 
 ```bash
 spectra ai source-baseline --init --all-suites --from-date 2026-03-01           # each repo's last commit at or before the date
-spectra ai source-baseline --init --all-suites --from-ref v2.4 --owner docs/requirements/gitbook-repo
+spectra ai source-baseline --init --all-suites --from-ref v2.4 --owner docs/requirements/product-docs
 spectra ai source-baseline --init --all-suites --from-date 2026-03-01 --min-similarity 60   # also follow heavier-edited renames back
 ```
 

@@ -12,7 +12,7 @@ tests T1–T7, the rules, out of scope and acceptance. The decisions are settled
 Phase 2a (specs 084 and 085) detects, without git, what changed in each doc section a test references. Two gaps
 remain, and both need history:
 
-1. **Moved or renamed doc files show as REMOVED.** Their tests can only be reviewed or deleted. In the RMH consumer
+1. **Moved or renamed doc files show as REMOVED.** Their tests can only be reviewed or deleted. In a consumer
    repo, about 1,100 of 2,600 `source_refs` point at files a GitBook restructure renamed.
 2. **Baselines can only start from today's content.** A doc change made before a test's first baseline is invisible.
 
@@ -24,7 +24,7 @@ Facts (verified on `2ea8f16`):
 - `_index.json` entries carry `source_refs`, so changing a test's refs means rewriting the test file and regenerating
   the suite index. The 078 lossless writer keeps the rest of the file byte-identical.
 - Baselines are keyed by the ref as written and store no commit information.
-- Docs may live in the tests repo, in a git submodule (RMH: `docs/requirements/gitbook-repo`), in nested submodules,
+- Docs may live in the tests repo, in a git submodule (for example `docs/requirements/product-docs`), in nested submodules,
   in a `source.local_dir` outside the repo, or outside git entirely.
 
 Rules that still apply:

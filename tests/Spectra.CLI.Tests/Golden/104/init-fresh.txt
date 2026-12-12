@@ -9,7 +9,7 @@ ae510993037272f8164effc6d5434e1acc39c3d39c8e3fdcb2f37da4e5e0754e  .claude/agents
 9bf797d7751758db20c8d647e7e648c73e68855a4dade20c5206b611343a4ae3  .claude/skills/spectra-criteria/SKILL.md
 ad6d06e427c402039c9ef757cbd1c9d3103d17f8ba785a17e45008c7c6399e7f  .claude/skills/spectra-dashboard/SKILL.md
 bc77649400286c4143ec23b8f00d56c8c5746596417ef93bfcfab2f2f5743782  .claude/skills/spectra-delete/SKILL.md
-ca0e5415126dddea039c60c4d11acdca53b85b2a9adcbe0e5eb1a102a8fbd1c7  .claude/skills/spectra-docs/SKILL.md
+bea80a0d5c4daf325ffa84bd5edddd257bbd5903f8fd156709e043bee8137b22  .claude/skills/spectra-docs/SKILL.md
 296665292ae1bec9269e70d287edc9b715b58e64ae003dd0cf880f449ae0bab1  .claude/skills/spectra-execute/SKILL.md
 ded50c07ce7cbd5d7861c19f24c768746c9395f4920c2c78133450705eef0bd0  .claude/skills/spectra-generate/SKILL.md
 53d71d167d2645db6433a6b2d0b2ebc168f623ce6a301ff2f39916620832f3a1  .claude/skills/spectra-generate/reference.md

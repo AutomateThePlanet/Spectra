@@ -16,7 +16,7 @@
 
 ---
 
-### docs/SM_GSG_Topics/manage-items/standard-items/setting-up-standard-items.md
+### docs/Guides_Topics/items/standard/setting-up-standard-items.md
 - **Title:** Setting up standard items
 - **Size:** 4 KB | **Words:** 312 | **Tokens:** ~406
 - **Last Modified:** 2026-04-15
@@ -29,19 +29,19 @@
 
 ---
 
-### docs/SM_GSG_Topics/manage-items/serialized-items/setting-up-serialized-items.md
-- **Title:** Setting up serialized items
+### docs/Guides_Topics/items/tracked/setting-up-tracked-items.md
+- **Title:** Setting up tracked items
 - **Size:** 5 KB | **Words:** 401 | **Tokens:** ~520
 - **Last Modified:** 2026-04-12
-- **Key Entities:** Serialized Item, Serial Number, Inventory
+- **Key Entities:** Tracked Item, Serial Number, Inventory
 
 | Section | Summary |
 |---------|---------|
-| Overview | Serialized items track each unit by a unique serial number. |
+| Overview | Tracked items track each unit by a unique serial number. |
 
 ---
 
-### docs/SM_GSG_Topics/manage-items/inactive-items/setting-up-inactive-items.md
+### docs/Guides_Topics/items/inactive/setting-up-inactive-items.md
 - **Title:** Setting up inactive items
 - **Size:** 3 KB | **Words:** 250 | **Tokens:** ~325
 - **Last Modified:** 2026-04-10
@@ -52,7 +52,7 @@
 
 ---
 
-### docs/RD_Topics/3-51-12.md
+### docs/Reference_Topics/3-51-12.md
 - **Title:** Release notes 3.51.12
 - **Size:** 6 KB | **Words:** 480 | **Tokens:** ~620
 - **Last Modified:** 2026-04-08
@@ -60,22 +60,22 @@
 
 | Section | Summary |
 |---------|---------|
-| Highlights | Critical fixes for the POS reconciliation bug introduced in 3.51.10. |
+| Highlights | Critical fixes for the reconciliation bug introduced in 3.51.10. |
 
 ---
 
-### docs/RD_Topics/3-51-11.md
+### docs/Reference_Topics/3-51-11.md
 - **Title:** Release notes 3.51.11
 - **Size:** 4 KB | **Words:** 320 | **Tokens:** ~416
 - **Last Modified:** 2026-04-01
 
 | Section | Summary |
 |---------|---------|
-| Highlights | UI polish in Store Manager and a regression fix in Inventory Adjustments. |
+| Highlights | UI polish in the admin app and a regression fix in Inventory Adjustments. |
 
 ---
 
-### docs/RD_Topics/Old/3-9-7.md
+### docs/Reference_Topics/Old/3-9-7.md
 - **Title:** Release notes 3.9.7 (archived)
 - **Size:** 2 KB | **Words:** 150 | **Tokens:** ~195
 - **Last Modified:** 2024-08-10
@@ -86,7 +86,7 @@
 
 ---
 
-### docs/RD_Topics/Old/3-9-6.md
+### docs/Reference_Topics/Old/3-9-6.md
 - **Title:** Release notes 3.9.6 (archived)
 - **Size:** 2 KB | **Words:** 145 | **Tokens:** ~189
 - **Last Modified:** 2024-07-21
@@ -97,7 +97,7 @@
 
 ---
 
-### docs/RD_Topics/Old/3-9-5.md
+### docs/Reference_Topics/Old/3-9-5.md
 - **Title:** Release notes 3.9.5 (archived)
 - **Size:** 2 KB | **Words:** 140 | **Tokens:** ~182
 - **Last Modified:** 2024-06-15
@@ -108,7 +108,7 @@
 
 ---
 
-### docs/IG_Topics/getting-started/installation.md
+### docs/Install_Topics/getting-started/installation.md
 - **Title:** Installation guide
 - **Size:** 8 KB | **Words:** 600 | **Tokens:** ~780
 - **Last Modified:** 2026-03-28
@@ -121,7 +121,7 @@
 
 ---
 
-### docs/IG_Topics/getting-started/first-launch.md
+### docs/Install_Topics/getting-started/first-launch.md
 - **Title:** First launch
 - **Size:** 5 KB | **Words:** 380 | **Tokens:** ~494
 - **Last Modified:** 2026-03-25
@@ -132,7 +132,7 @@
 
 ---
 
-### docs/IG_Topics/configuration/network-settings.md
+### docs/Install_Topics/configuration/network-settings.md
 - **Title:** Network settings
 - **Size:** 4 KB | **Words:** 290 | **Tokens:** ~377
 - **Last Modified:** 2026-03-20
@@ -143,7 +143,7 @@
 
 ---
 
-### docs/POS_UG_Topics/sales/processing-a-sale.md
+### docs/App_UG_Topics/sales/processing-a-sale.md
 - **Title:** Processing a sale
 - **Size:** 7 KB | **Words:** 540 | **Tokens:** ~702
 - **Last Modified:** 2026-04-18
@@ -155,7 +155,7 @@
 
 ---
 
-### docs/POS_UG_Topics/sales/refunds.md
+### docs/App_UG_Topics/sales/refunds.md
 - **Title:** Refunds
 - **Size:** 4 KB | **Words:** 310 | **Tokens:** ~403
 - **Last Modified:** 2026-04-16
@@ -167,7 +167,7 @@
 
 ---
 
-### docs/POS_UG_Topics/end-of-day/cash-reconciliation.md
+### docs/App_UG_Topics/end-of-day/cash-reconciliation.md
 - **Title:** Cash reconciliation
 - **Size:** 5 KB | **Words:** 410 | **Tokens:** ~533
 - **Last Modified:** 2026-04-14
@@ -178,7 +178,7 @@
 
 ---
 
-### docs/SM_UG_Topics/reports/sales-summary.md
+### docs/Admin_UG_Topics/reports/sales-summary.md
 - **Title:** Sales summary report
 - **Size:** 3 KB | **Words:** 240 | **Tokens:** ~312
 - **Last Modified:** 2026-04-11
@@ -189,7 +189,7 @@
 
 ---
 
-### docs/SM_UG_Topics/reports/inventory-on-hand.md
+### docs/Admin_UG_Topics/reports/inventory-on-hand.md
 - **Title:** Inventory on hand report
 - **Size:** 4 KB | **Words:** 290 | **Tokens:** ~377
 - **Last Modified:** 2026-04-09
@@ -200,7 +200,7 @@
 
 ---
 
-### docs/cm_ug_topics/customers/creating-a-customer.md
+### docs/contacts_ug_topics/customers/creating-a-customer.md
 - **Title:** Creating a customer
 - **Size:** 3 KB | **Words:** 230 | **Tokens:** ~299
 - **Last Modified:** 2026-04-05
@@ -212,7 +212,7 @@
 
 ---
 
-### docs/cm_ug_topics/customers/customer-history.md
+### docs/contacts_ug_topics/customers/customer-history.md
 - **Title:** Customer history
 - **Size:** 3 KB | **Words:** 220 | **Tokens:** ~286
 - **Last Modified:** 2026-04-03
@@ -223,7 +223,7 @@
 
 ---
 
-### docs/LM_UG_Topics/loyalty/awarding-points.md
+### docs/Rewards_UG_Topics/loyalty/awarding-points.md
 - **Title:** Awarding points
 - **Size:** 3 KB | **Words:** 210 | **Tokens:** ~273
 - **Last Modified:** 2026-04-02
@@ -234,7 +234,7 @@
 
 ---
 
-### docs/LM_UG_Topics/loyalty/redeeming-points.md
+### docs/Rewards_UG_Topics/loyalty/redeeming-points.md
 - **Title:** Redeeming points
 - **Size:** 3 KB | **Words:** 200 | **Tokens:** ~260
 - **Last Modified:** 2026-04-01
@@ -245,7 +245,7 @@
 
 ---
 
-### docs/NBP_Topics/special-orders/creating-a-special-order.md
+### docs/Orders_Topics/special-orders/creating-a-special-order.md
 - **Title:** Creating a special order
 - **Size:** 4 KB | **Words:** 300 | **Tokens:** ~390
 - **Last Modified:** 2026-03-30
@@ -256,7 +256,7 @@
 
 ---
 
-### docs/NBP_Topics/special-orders/fulfilling-a-special-order.md
+### docs/Orders_Topics/special-orders/fulfilling-a-special-order.md
 - **Title:** Fulfilling a special order
 - **Size:** 3 KB | **Words:** 240 | **Tokens:** ~312
 - **Last Modified:** 2026-03-28
@@ -267,7 +267,7 @@
 
 ---
 
-### docs/SQL_Topics/queries/sales-by-cashier.md
+### docs/Queries_Topics/queries/sales-by-cashier.md
 - **Title:** Sales by cashier query
 - **Size:** 2 KB | **Words:** 150 | **Tokens:** ~195
 - **Last Modified:** 2026-03-25
@@ -278,7 +278,7 @@
 
 ---
 
-### docs/SQL_Topics/queries/inventory-aging.md
+### docs/Queries_Topics/queries/inventory-aging.md
 - **Title:** Inventory aging query
 - **Size:** 2 KB | **Words:** 160 | **Tokens:** ~208
 - **Last Modified:** 2026-03-22
@@ -311,14 +311,14 @@
 
 ---
 
-### docs/legacy/old-pos-guide.md
-- **Title:** Old POS guide (legacy)
+### docs/legacy/old-user-guide.md
+- **Title:** Old user guide (legacy)
 - **Size:** 6 KB | **Words:** 480 | **Tokens:** ~624
 - **Last Modified:** 2023-11-10
 
 | Section | Summary |
 |---------|---------|
-| Overview | Archived guide for the previous-generation POS UI. |
+| Overview | Archived guide for the previous-generation UI. |
 
 ---
 
@@ -345,5 +345,5 @@
 ---
 
 <!-- SPECTRA_INDEX_CHECKSUMS
-{"docs/SUMMARY.md":"a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2","docs/SM_GSG_Topics/manage-items/standard-items/setting-up-standard-items.md":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","docs/SM_GSG_Topics/manage-items/serialized-items/setting-up-serialized-items.md":"fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210","docs/SM_GSG_Topics/manage-items/inactive-items/setting-up-inactive-items.md":"1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff","docs/RD_Topics/3-51-12.md":"abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789","docs/RD_Topics/3-51-11.md":"123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0","docs/RD_Topics/Old/3-9-7.md":"deadbeefcafebabe0123456789abcdef0123456789abcdef0123456789abcdef","docs/RD_Topics/Old/3-9-6.md":"cafebabedeadbeef0123456789abcdef0123456789abcdef0123456789abcdef","docs/RD_Topics/Old/3-9-5.md":"baadf00ddeadbeef0123456789abcdef0123456789abcdef0123456789abcdef","docs/IG_Topics/getting-started/installation.md":"aaaa1111bbbb2222cccc3333dddd4444eeee5555ffff66667777888899990000","docs/IG_Topics/getting-started/first-launch.md":"bbbb2222cccc3333dddd4444eeee5555ffff66667777888899990000aaaa1111","docs/IG_Topics/configuration/network-settings.md":"cccc3333dddd4444eeee5555ffff66667777888899990000aaaa1111bbbb2222","docs/POS_UG_Topics/sales/processing-a-sale.md":"dddd4444eeee5555ffff66667777888899990000aaaa1111bbbb2222cccc3333","docs/POS_UG_Topics/sales/refunds.md":"eeee5555ffff66667777888899990000aaaa1111bbbb2222cccc3333dddd4444","docs/POS_UG_Topics/end-of-day/cash-reconciliation.md":"ffff66667777888899990000aaaa1111bbbb2222cccc3333dddd4444eeee5555","docs/SM_UG_Topics/reports/sales-summary.md":"00001111222233334444555566667777888899990000aaaabbbbccccddddeeee","docs/SM_UG_Topics/reports/inventory-on-hand.md":"1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff","docs/cm_ug_topics/customers/creating-a-customer.md":"2222333344445555666677778888999900001111aaaabbbbccccddddeeeeffff","docs/cm_ug_topics/customers/customer-history.md":"3333444455556666777788889999000011112222aaaabbbbccccddddeeeeffff","docs/LM_UG_Topics/loyalty/awarding-points.md":"4444555566667777888899990000111122223333aaaabbbbccccddddeeeeffff","docs/LM_UG_Topics/loyalty/redeeming-points.md":"5555666677778888999900001111222233334444aaaabbbbccccddddeeeeffff","docs/NBP_Topics/special-orders/creating-a-special-order.md":"66667777888899990000111122223333444455556666aabbccddeeff00112233","docs/NBP_Topics/special-orders/fulfilling-a-special-order.md":"7777888899990000111122223333444455556666aabbccddeeff001122334455","docs/SQL_Topics/queries/sales-by-cashier.md":"888899990000111122223333444455556666aabbccddeeff0011223344556677","docs/SQL_Topics/queries/inventory-aging.md":"99990000111122223333444455556666aabbccddeeff001122334455667788aa","docs/release-notes/3-52-0-preview.md":"aaaabbbbccccddddeeeeffff0000111122223333444455556666777788889999","docs/CHANGELOG.md":"bbbbccccddddeeeeffff00001111222233334444555566667777888899990000","docs/legacy/old-pos-guide.md":"ccccddddeeeeffff00001111222233334444555566667777888899990000aaaa","docs/archive/migration-from-2-x.md":"ddddeeeeffff00001111222233334444555566667777888899990000aaaabbbb","docs/archive/2018-roadmap.md":"eeeeffff00001111222233334444555566667777888899990000aaaabbbbcccc"}
+{"docs/SUMMARY.md":"a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2","docs/Guides_Topics/items/standard/setting-up-standard-items.md":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","docs/Guides_Topics/items/tracked/setting-up-tracked-items.md":"fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210","docs/Guides_Topics/items/inactive/setting-up-inactive-items.md":"1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff","docs/Reference_Topics/3-51-12.md":"abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789","docs/Reference_Topics/3-51-11.md":"123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0","docs/Reference_Topics/Old/3-9-7.md":"deadbeefcafebabe0123456789abcdef0123456789abcdef0123456789abcdef","docs/Reference_Topics/Old/3-9-6.md":"cafebabedeadbeef0123456789abcdef0123456789abcdef0123456789abcdef","docs/Reference_Topics/Old/3-9-5.md":"baadf00ddeadbeef0123456789abcdef0123456789abcdef0123456789abcdef","docs/Install_Topics/getting-started/installation.md":"aaaa1111bbbb2222cccc3333dddd4444eeee5555ffff66667777888899990000","docs/Install_Topics/getting-started/first-launch.md":"bbbb2222cccc3333dddd4444eeee5555ffff66667777888899990000aaaa1111","docs/Install_Topics/configuration/network-settings.md":"cccc3333dddd4444eeee5555ffff66667777888899990000aaaa1111bbbb2222","docs/App_UG_Topics/sales/processing-a-sale.md":"dddd4444eeee5555ffff66667777888899990000aaaa1111bbbb2222cccc3333","docs/App_UG_Topics/sales/refunds.md":"eeee5555ffff66667777888899990000aaaa1111bbbb2222cccc3333dddd4444","docs/App_UG_Topics/end-of-day/cash-reconciliation.md":"ffff66667777888899990000aaaa1111bbbb2222cccc3333dddd4444eeee5555","docs/Admin_UG_Topics/reports/sales-summary.md":"00001111222233334444555566667777888899990000aaaabbbbccccddddeeee","docs/Admin_UG_Topics/reports/inventory-on-hand.md":"1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff","docs/contacts_ug_topics/customers/creating-a-customer.md":"2222333344445555666677778888999900001111aaaabbbbccccddddeeeeffff","docs/contacts_ug_topics/customers/customer-history.md":"3333444455556666777788889999000011112222aaaabbbbccccddddeeeeffff","docs/Rewards_UG_Topics/loyalty/awarding-points.md":"4444555566667777888899990000111122223333aaaabbbbccccddddeeeeffff","docs/Rewards_UG_Topics/loyalty/redeeming-points.md":"5555666677778888999900001111222233334444aaaabbbbccccddddeeeeffff","docs/Orders_Topics/special-orders/creating-a-special-order.md":"66667777888899990000111122223333444455556666aabbccddeeff00112233","docs/Orders_Topics/special-orders/fulfilling-a-special-order.md":"7777888899990000111122223333444455556666aabbccddeeff001122334455","docs/Queries_Topics/queries/sales-by-cashier.md":"888899990000111122223333444455556666aabbccddeeff0011223344556677","docs/Queries_Topics/queries/inventory-aging.md":"99990000111122223333444455556666aabbccddeeff001122334455667788aa","docs/release-notes/3-52-0-preview.md":"aaaabbbbccccddddeeeeffff0000111122223333444455556666777788889999","docs/CHANGELOG.md":"bbbbccccddddeeeeffff00001111222233334444555566667777888899990000","docs/legacy/old-user-guide.md":"ccccddddeeeeffff00001111222233334444555566667777888899990000aaaa","docs/archive/migration-from-2-x.md":"ddddeeeeffff00001111222233334444555566667777888899990000aaaabbbb","docs/archive/2018-roadmap.md":"eeeeffff00001111222233334444555566667777888899990000aaaabbbbcccc"}
 -->

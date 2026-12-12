@@ -94,7 +94,7 @@ Rules:
 ```json
 {"command":"docs-topology","success":true,
  "owners":[{"root":".","is_submodule":false,"head":"<40 hex>","shallow":false,"referenced_docs":12},
-           {"root":"docs/requirements/gitbook-repo","is_submodule":true,"head":"<40 hex>","shallow":false,"referenced_docs":340}],
+           {"root":"docs/requirements/product-docs","is_submodule":true,"head":"<40 hex>","shallow":false,"referenced_docs":340}],
  "unowned":[{"doc":"../shared/x.md","reason":"not in a git repository"}],"warnings":[]}
 ```
 

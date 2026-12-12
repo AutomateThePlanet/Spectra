@@ -49,7 +49,7 @@ model overflow.
 **Nothing.** Run `spectra docs index` once after upgrading and you'll see:
 
 ```text
-Migrated 541 docs across 12 suites. Largest suite: SM_GSG_Topics
+Migrated 541 docs across 12 suites. Largest suite: Guides_Topics
 (145 docs, ~10,877 tokens). Legacy index preserved as
 docs/_index.md.bak — safe to delete after verification.
 ```
@@ -115,7 +115,7 @@ spectra docs list-suites
 spectra docs list-suites --output-format json
 
 # Print one suite's index file
-spectra docs show-suite SM_GSG_Topics
+spectra docs show-suite Guides_Topics
 ```
 
 ### New configuration keys

@@ -4,7 +4,7 @@
 
 ## File location
 
-`<source.doc_index_dir>/groups/<suite-id>.index.md` — default `docs/_index/groups/SM_GSG_Topics.index.md`.
+`<source.doc_index_dir>/groups/<suite-id>.index.md` — default `docs/_index/groups/Guides_Topics.index.md`.
 
 ## Encoding
 
@@ -13,14 +13,14 @@ UTF-8 without BOM. Unix line endings (`\n`). The reader accepts `\r\n`.
 ## Structure
 
 ```markdown
-# SM_GSG_Topics
+# Guides_Topics
 
-> Group: SM_GSG_Topics | 145 documents | ~10,877 tokens
+> Group: Guides_Topics | 145 documents | ~10,877 tokens
 > Last indexed: 2026-04-29T15:00:00Z
 
 ---
 
-### docs/requirements/gitbook-repo/docs/SM_GSG_Topics/manage-items/standard-items/setting-up-standard-items.md
+### docs/requirements/product-docs/docs/Guides_Topics/items/standard/setting-up-standard-items.md
 - **Title:** Setting up standard items
 - **Size:** 4 KB | **Words:** 312 | **Tokens:** ~406
 - **Last Modified:** 2026-04-15
@@ -33,8 +33,8 @@ UTF-8 without BOM. Unix line endings (`\n`). The reader accepts `\r\n`.
 
 ---
 
-### docs/requirements/gitbook-repo/docs/SM_GSG_Topics/manage-items/serialized-items/setting-up-serialized-items.md
-- **Title:** Setting up serialized items
+### docs/requirements/product-docs/docs/Guides_Topics/items/tracked/setting-up-tracked-items.md
+- **Title:** Setting up tracked items
 - **Size:** 5 KB | **Words:** 401 | **Tokens:** ~520
 - **Last Modified:** 2026-04-12
 ...

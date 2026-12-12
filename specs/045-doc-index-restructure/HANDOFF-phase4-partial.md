@@ -9,7 +9,7 @@
 
 ### The bug fix in one paragraph
 
-When `spectra ai generate --suite POS_UG_Topics` runs:
+When `spectra ai generate --suite App_UG_Topics` runs:
 
 1. `DocsIndexService.EnsureNewLayoutAsync` writes the v2 manifest before the analyzer runs.
 2. After document load, `AnalyzerInputBuilder.BuildAsync` reads the manifest, runs `DocSuiteSelector` with the user's `--suite` arg, and filters the `IReadOnlyList<SourceDocument>` to only the docs whose path is in the selected suite's index file.

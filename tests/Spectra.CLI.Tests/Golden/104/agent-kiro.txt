@@ -10,7 +10,7 @@ c10f37907189d341fac822c1271e67eb96f9cd3e65a42b9d4b08ccd12c56a20a  .kiro/agents/s
 793f0c0eaf3fc42aa6dd7bcd3400027d60b5f4e8bf0cf62c4616c2ae4411425b  .kiro/skills/spectra-criteria/SKILL.md
 331a0d94a1c2e14912d8bac4bb1e69ea0aad6b5da18acb71aefdb1eb0d1d45d7  .kiro/skills/spectra-dashboard/SKILL.md
 cc095ec3b72c2cf9e803af451fe7819bfde5fb7ccb893d4c563d753bad0150fc  .kiro/skills/spectra-delete/SKILL.md
-7e12c1be1c106468054acd0f5665a36452ce4008883feb4f8a942160bf794925  .kiro/skills/spectra-docs/SKILL.md
+a509a67a34d0189ce22e07b22269b5fb1b0ace878cf90f73d328f65746d303bf  .kiro/skills/spectra-docs/SKILL.md
 2925da954ce85f02df54a07c13806db75754d876f1a3fa2f2f9538114670ca04  .kiro/skills/spectra-execute/SKILL.md
 c0772f15045244aa5ff53dd833b06f076e325bcbf2095be0ec66e1a13574ebf3  .kiro/skills/spectra-generate/SKILL.md
 53d71d167d2645db6433a6b2d0b2ebc168f623ce6a301ff2f39916620832f3a1  .kiro/skills/spectra-generate/reference.md
@@ -25,7 +25,7 @@ e500cb9ca574edef55af9f3e16ba2b86148697b9f720a1ca5846ddf634527b6c  .kiro/skills/s
 3cc429b78fe8829b2dcf704ea15e542ff4412e26358fa343a4257738f47219d9  .kiro/skills/spectra-update/reference.md
 81063b7a3c3c449c67a8d6a58759be98ba88e36214a689cc3441178e59261117  .kiro/skills/spectra-validate/SKILL.md
 031804b46fa4c4a6199bd59df07ce47f7632926373823c2d9a8e5f293560a4ed  .kiro/steering/spectra.md
-f6d079405e23e6e80ce1e57ae88aa89dcda91b286a2931bb1cba7f616e864557  .spectra/manifest.kiro.json
+59557dd54b6b5604a4bddf7a3cd048c148091df212b6e61e6bd774d0bfe8a8fc  .spectra/manifest.kiro.json
 be0fab86364fedb041e7fd0aea7249ef23a2fa102cb23b1c79c47f62dff1c496  .spectra/prompts/behavior-analysis.md
 be6ebe6beb553b62278cb8636f2ae089c1f562498ae6878aec2be08fa929e5bc  .spectra/prompts/criteria-extraction.md
 da5276c26418d009171cf03d74da8edcddf7419737c21e76292e804a2ad448a5  .spectra/prompts/critic-verification.md

@@ -58,12 +58,12 @@ Migration emits a `migrating` status before `scanning` if it runs.
   ```
   Analyzer prompt would be ~187,234 tokens, exceeding the configured 96,000-token budget.
   Candidate suites (sorted by token cost):
-    SM_GSG_Topics       10,877 tokens
-    RD_Topics            9,911 tokens
-    POS_UG_Topics        7,400 tokens
+    Guides_Topics       10,877 tokens
+    Reference_Topics            9,911 tokens
+    App_UG_Topics        7,400 tokens
     ... 9 more ...
   Suggested:
-    spectra ai generate --suite SM_GSG_Topics
+    spectra ai generate --suite Guides_Topics
     spectra ai generate --analyze-only
   Or raise ai.analysis.max_prompt_tokens in spectra.config.json.
   ```

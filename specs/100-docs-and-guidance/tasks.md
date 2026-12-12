@@ -199,7 +199,7 @@ read by nothing, the critic model is `ai.critic.model` (customization, getting-s
 **Deliberate assertion changes (T025, T029, T030, T037).**
 - `ProfileFormatLoaderTests` (heading row): "Updating Test Cases After Doc Changes" → "## When documentation changes".
 - `PreFlightTokenCheckerTests.EnforceBudget_OverBudget_ThrowsTypedException`: hint `spectra ai compile-analysis-prompt`;
-  asserts `--suite <suite> --doc-suite SM_GSG_Topics`, no `--analyze-only`, `Or raise analysis.max_prompt_tokens`, no
+  asserts `--suite <suite> --doc-suite Guides_Topics`, no `--analyze-only`, `Or raise analysis.max_prompt_tokens`, no
   `ai.analysis.`.
 - `AnalyzerInputBuilderTests.BuildAsync_BudgetExceeded_ThrowsActionableException`: the same suggestion and key.
 - `NextStepHintsTests.GetHints_Init_ReturnsGenerateAndProfile`: "Copilot Space" → the `spectra-criteria skill` hint; no

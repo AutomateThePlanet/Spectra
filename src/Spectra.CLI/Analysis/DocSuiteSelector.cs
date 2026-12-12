@@ -64,7 +64,7 @@ public sealed class DocSuiteSelector
                 $"No doc-suite '{suiteFilter}' in manifest. Available doc-suites: " +
                 string.Join(", ", manifest.Groups.Select(g => g.Id)) +
                 ". Pass --doc-suite <id> to filter analyzer input independently of the test-suite name " +
-                "(e.g., --doc-suite cm_ug_topics for a 'central-manager-department' test suite).");
+                "(e.g., --doc-suite contacts_ug_topics for a 'contacts' test suite).");
             // Fall through to no-filter behavior.
         }
 
