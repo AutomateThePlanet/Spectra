@@ -1053,7 +1053,7 @@ Options: `local` (default), `export` (copy to configured path after finalization
   "environment": "staging",
   "started_at": "2026-03-13T10:00:00Z",
   "completed_at": "2026-03-13T11:30:00Z",
-  "executed_by": "anton@automate-the-planet.com",
+  "executed_by": "info@bellatrix.solutions",
   "status": "COMPLETED",
   "summary": {
     "total": 15,
