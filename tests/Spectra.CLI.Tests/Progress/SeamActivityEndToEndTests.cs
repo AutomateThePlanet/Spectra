@@ -79,7 +79,7 @@ public sealed class SeamActivityEndToEndTests : IDisposable
         await GenerateThreeTestsAsync();
         var r = Result();
         var steps = r.GetProperty("timings").EnumerateArray().Select(t => t.GetProperty("step").GetString()).ToArray();
-        Assert.Equal(["analysis", "generate", "generate"], steps);
+        Assert.Equal(new[] { "analysis", "generate", "generate" }, steps.Select(s => s ?? "").ToArray());
         Assert.All(r.GetProperty("timings").EnumerateArray(), t => Assert.True(t.TryGetProperty("seconds", out _)));
         Assert.Equal(3, Statuses(r).Count(s => s.Value == "waiting"));
 

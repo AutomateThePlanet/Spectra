@@ -111,8 +111,8 @@ public sealed class SeamActivityTests : IDisposable
         _tracker.CriticStarted("TC-1"); // compile-critic-prompt, a few seconds later
 
         Assert.Single(Timings(Result(), "critic"));
-        Assert.Single(Result().GetProperty("activity").GetProperty("events").EnumerateArray()
-            .Where(e => e.GetProperty("step").GetString() == "critic"));
+        Assert.Single(Result().GetProperty("activity").GetProperty("events").EnumerateArray(),
+            e => e.GetProperty("step").GetString() == "critic");
     }
 
     [Fact]
@@ -322,9 +322,9 @@ public sealed class SeamActivityTests : IDisposable
         StartGenerateRun();
         _tracker.Note("critic", "TC-1", "started", null);
 
-        var timings = Result().GetProperty("timings").EnumerateArray().Select(t => t.GetProperty("step").GetString()).ToArray();
+        var timings = Result().GetProperty("timings").EnumerateArray().Select(t => t.GetProperty("step").GetString() ?? "").ToArray();
 
-        Assert.Equal(["analysis", "critic"], timings); // no repair, no generation: nobody reported them
+        Assert.Equal(new[] { "analysis", "critic" }, timings); // no repair, no generation: nobody reported them
         Assert.DoesNotContain("Repair", Page().Split("id=\"step-timings\"")[1]);
     }
 
