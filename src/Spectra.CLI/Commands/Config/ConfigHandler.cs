@@ -1,5 +1,8 @@
+using System.Globalization;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Spectra.CLI.Infrastructure;
 using Spectra.Core.Models.Config;
 
@@ -83,19 +86,40 @@ public sealed class ConfigHandler
     {
         try
         {
-            using var doc = JsonDocument.Parse(configJson);
-            var root = doc.RootElement;
+            var root = JsonNode.Parse(configJson, documentOptions: new JsonDocumentOptions { AllowTrailingCommas = true })?.AsObject()
+                ?? new JsonObject();
 
-            // Parse the JSON into a mutable dictionary
-            var dict = JsonSerializer.Deserialize<Dictionary<string, object>>(configJson, options)
-                ?? new Dictionary<string, object>();
-
-            // Support nested keys like "source.dir"
             var keys = key.Split('.');
-            SetNestedValue(dict, keys, value);
+            if (!TryConvertValue(keys, value, root, out var typed, out var error))
+            {
+                Console.Error.WriteLine($"Cannot set {key}: {error}");
+                return ExitCodes.Error;
+            }
 
-            var newJson = JsonSerializer.Serialize(dict, options);
-            await File.WriteAllTextAsync(configPath, newJson, ct);
+            var current = root;
+            for (var i = 0; i < keys.Length - 1; i++)
+            {
+                if (current[keys[i]] is not JsonObject next)
+                {
+                    next = new JsonObject();
+                    current[keys[i]] = next;
+                }
+                current = next;
+            }
+            current[keys[^1]] = typed;
+
+            // The whole file must still load as a SPECTRA config; never leave it invalid.
+            try
+            {
+                JsonSerializer.Deserialize<SpectraConfig>(root.ToJsonString(), options);
+            }
+            catch (JsonException ex)
+            {
+                Console.Error.WriteLine($"Cannot set {key} = {value}: the config would no longer be valid ({ex.Message}).");
+                return ExitCodes.Error;
+            }
+
+            await File.WriteAllTextAsync(configPath, root.ToJsonString(options), ct);
 
             Console.WriteLine($"Set {key} = {value}");
             return ExitCodes.Success;
@@ -107,24 +131,98 @@ public sealed class ConfigHandler
         }
     }
 
-    private static void SetNestedValue(Dictionary<string, object> dict, string[] keys, string value)
+    /// <summary>
+    /// Converts the command-line text to the JSON type the config model expects for <paramref name="keys"/>
+    /// (numbers and booleans are written as numbers and booleans, never as strings).
+    /// </summary>
+    internal static bool TryConvertValue(string[] keys, string value, JsonObject root, out JsonNode? typed, out string error)
     {
-        if (keys.Length == 1)
+        typed = null;
+        error = "";
+
+        var type = typeof(SpectraConfig);
+        foreach (var k in keys)
         {
-            dict[keys[0]] = value;
-            return;
+            var property = type.GetProperties().FirstOrDefault(p =>
+                string.Equals(p.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? p.Name, k, StringComparison.OrdinalIgnoreCase));
+            if (property is null)
+            {
+                error = $"unknown config key '{k}'. Run 'spectra config --all' to see the keys in use.";
+                return false;
+            }
+            type = property.PropertyType;
         }
 
-        var current = dict;
-        for (var i = 0; i < keys.Length - 1; i++)
+        var target = Nullable.GetUnderlyingType(type) ?? type;
+        var shown = string.Join('.', keys);
+
+        if (target == typeof(string))
         {
-            if (!current.ContainsKey(keys[i]) || current[keys[i]] is not Dictionary<string, object>)
-            {
-                current[keys[i]] = new Dictionary<string, object>();
-            }
-            current = (Dictionary<string, object>)current[keys[i]];
+            typed = JsonValue.Create(value);
+            return true;
         }
-        current[keys[^1]] = value;
+
+        if (target == typeof(bool))
+        {
+            if (bool.TryParse(value, out var b))
+            {
+                typed = JsonValue.Create(b);
+                return true;
+            }
+            error = $"{shown} is true or false, got '{value}'.";
+            return false;
+        }
+
+        if (target == typeof(int) || target == typeof(long))
+        {
+            if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)
+                && (target == typeof(long) || n is >= int.MinValue and <= int.MaxValue))
+            {
+                typed = JsonValue.Create(n);
+                return true;
+            }
+            error = $"{shown} is a whole number, got '{value}'.";
+            return false;
+        }
+
+        if (target == typeof(double) || target == typeof(float) || target == typeof(decimal))
+        {
+            if (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) && double.IsFinite(d))
+            {
+                typed = JsonValue.Create(d);
+                return true;
+            }
+            error = $"{shown} is a number, got '{value}'.";
+            return false;
+        }
+
+        if (target.IsEnum)
+        {
+            var name = Enum.GetNames(target).FirstOrDefault(e => string.Equals(e, value, StringComparison.OrdinalIgnoreCase));
+            if (name is not null)
+            {
+                typed = JsonValue.Create(value);
+                return true;
+            }
+            error = $"{shown} is one of {string.Join(", ", Enum.GetNames(target))}, got '{value}'.";
+            return false;
+        }
+
+        if (target != typeof(string) && target.IsGenericType
+            && target.GetGenericArguments() is [var item] && item == typeof(string)
+            && typeof(System.Collections.IEnumerable).IsAssignableFrom(target))
+        {
+            var array = new JsonArray();
+            foreach (var part in value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                array.Add(part);
+            }
+            typed = array;
+            return true;
+        }
+
+        error = $"{shown} is a section, not a single value; set one of its keys (for example {shown}.<key>).";
+        return false;
     }
 
     private int ShowConfigValue(string configJson, string key, JsonSerializerOptions options)

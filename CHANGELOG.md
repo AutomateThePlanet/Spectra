@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`spectra config <key> <value>` writes the type the config expects.** `spectra config generation.batch_size 2`
+  wrote the string `"2"`, after which every command failed with `CONFIG_INVALID`. Numbers and booleans are now written
+  as numbers and booleans, a list takes comma-separated values, and a value that does not fit (`two`, `2.5` for a
+  whole number, an unknown key, a whole section) is refused with a clear message and leaves the file untouched.
 - **The rich generation progress page is back.** Since 2.4.0 generation runs through the compile → in-session → ingest
   seam, which no longer wrote `.spectra-result.json`, so `.spectra-progress.html` was never fed and the skills used a
   throwaway page (`.spectra/seam-progress.html`) that polls `progress.json` with `fetch()`. Chrome blocks that on
