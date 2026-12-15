@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.7.1] - Unreleased — fixes found while upgrading the Calculator demo
+## [2.8.0] - 2026-12-15 — The rich progress page is back, fixes found while upgrading the Calculator demo
+
+2.7.1 was prepared but never published; everything in it ships here.
 
 ### Fixed
 
@@ -60,6 +62,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The docs workflow checks colour contrast with axe-core on every page (warnings only for now).
 - `sitemap.xml` (jekyll-sitemap).
 - The three 2.7.0 known-issue notes for these fixes were removed from the docs.
+- SEO and discoverability: `llms.txt` and a build-time `llms-full.txt`, a JSON-LD graph (SoftwareApplication, TechArticle,
+  BreadcrumbList), social preview image and Twitter card, meta descriptions on every page, a 404 page (noindex), and
+  a sitemap that leaves out internal pages.
+- Docs header and footer follow the automatetheplanet.com structure (December 2026); code blocks are shared with the
+  BELLATRIX docs, prompts to the agent are prompt blocks.
+
+#### Repository
+
+- Internal working notes, specs and the progress-page snapshot moved out of the public repository; examples use neutral
+  names. `docs/scripts/sync-atp-header` takes the website path from an argument or `ATP_WEBSITE_DIR`.
+- `publish.yml` publishes to nuget.org with Trusted Publishing (a short-lived key from the GitHub OIDC token, job
+  environment `release`) instead of the `NUGET_API_KEY` secret.
 
 ## [2.7.0] - 2026-10-27 — SPECTRA for the other AI agents (`spectra init --agent`)
 
