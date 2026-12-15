@@ -38,7 +38,8 @@ Commands:
   update-ack                 Acknowledge reviewed tests: refresh their source-change baseline (no test edit)
   source-baseline            Create source-change baselines for tests from current content (--init)
   relink-sources             Rewrite source_refs whose doc files were renamed in git history (path only; anchor kept)
-  init-seam-progress         Write .spectra/seam-progress.html — the throwaway progress poller for seam skills
+  init-seam-progress         Start the rich progress page (.spectra-progress.html) for a seam run and open it
+  finish-seam-progress       Complete the rich progress page for the current seam run (run summary; token usage only when passed)
 
 
 ## stderr

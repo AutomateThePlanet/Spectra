@@ -1,0 +1,70 @@
+SPECTRA — Test Generation
+SPECTRA
+Test Generation
+Analyzing
+Analyzed
+Generating
+Verifying
+Completed
+Complete
+checkout
+Done: 2 test(s) written, 1 dropped by the critic
+12
+Behaviors Found
+2
+Already Covered
+10
+Recommended
+Category Breakdown
+happy_path
+5
+negative
+3
+boundary
+2
+Technique Breakdown
+Boundary Value Analysis
+2
+Equivalence Partitioning
+5
+Error Guessing
+3
+10
+Requested
+3
+Generated
+2
+Written
+1
+Rejected
+2
+Grounded
+0
+Partial
+1
+Hallucinated
+Critic Verification
+✓
+TC-1
+Pay by card
+grounded
+✓
+TC-2
+Pay by voucher
+grounded
+repaired
+✗
+TC-3
+Void
+hallucinated
+dropped
+Rejected by Critic
+TC-3
+Void
+hallucinated
+Generated Files
+📄
+test-cases/checkout/TC-1.md
+📄
+test-cases/checkout/TC-2.md
+Live updates stopped — run complete. Scroll freely.

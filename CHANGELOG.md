@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The rich generation progress page is back.** Since 2.4.0 generation runs through the compile → in-session → ingest
+  seam, which no longer wrote `.spectra-result.json`, so `.spectra-progress.html` was never fed and the skills used a
+  throwaway page (`.spectra/seam-progress.html`) that polls `progress.json` with `fetch()`. Chrome blocks that on
+  `file://`, so the page sat on "Waiting for progress.json…", and its badge said RUNNING while waiting for approval.
+  The seam commands now feed the rich page again: `ingest-analysis` writes the analysis (categories, ISTQB
+  techniques, recommended total) and the page says **Waiting for Your Approval**; `compile-prompt` and `ingest-tests`
+  drive "batch n of m" and the tests written; `ingest-verdict`, `ingest-grounding` and `record-drop` drive the
+  verification bar and the per-test list (grounded / partial / hallucinated, repaired, dropped); the new
+  `spectra ai finish-seam-progress` completes the run with its summary. Criteria extraction and update runs feed
+  their summary cards the same way. Token cards show only when real figures are passed (the CLI cannot see the
+  agent's tokens). `spectra ai init-seam-progress` stays as an alias that starts the rich page (`--flow`, `--suite`),
+  so older skills keep working; the fetch page is gone. The stepper of a generate run now shows its own "Verifying"
+  step. Existing repositories get the leaner skills with `spectra update-skills`.
 - **`spectra run` stores its database where the dashboard reads it.** 2.7.0 wrote runs to
   `.execution/.execution/spectra.db`, so the dashboard's Run History never saw them and the usual `.execution/*.db`
   gitignore rule did not cover the file. Runs are now stored in `.execution/spectra.db`; the first `spectra run`

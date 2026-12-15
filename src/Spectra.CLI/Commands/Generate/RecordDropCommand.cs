@@ -120,6 +120,7 @@ public sealed class RecordDropCommand : Command
         try
         {
             var totalEntries = await trail.AppendAsync(entry, ct);
+            Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().Dropped(testId, title, normalizedReason);
             if (json)
             {
                 Console.Out.WriteLine(JsonSerializer.Serialize(new

@@ -30,9 +30,9 @@ All four use the `spectra-criteria` skill.
 
 ## What you'll see
 
-1. **A progress page** with three steps: find changed docs, extract, summarize.
+1. **A progress page** that counts the documents processed and the criteria found while the agent works.
 
-   {% include screenshot.html narrow=true file="progress-criteria-extracting" alt="SPECTRA progress page with step 2, Extract criteria, active" %}
+   {% include screenshot.html narrow=true file="progress-criteria-extracting" alt="SPECTRA progress page in the Extracting step with the documents processed and criteria counters" %}
 
 2. **Only new or changed documents are processed.** SPECTRA remembers what each document looked like at the last
    extraction. If nothing changed, the agent says "Acceptance criteria are up to date" and stops. To redo every
@@ -41,7 +41,7 @@ All four use the `spectra-criteria` skill.
    deleted, the agent shows its criteria and the tests that still link to them, and asks before it removes them.
 4. **A summary** per document: how many criteria were added, changed or removed.
 
-   {% include screenshot.html narrow=true file="progress-criteria-done" alt="SPECTRA progress page showing all three criteria steps done and the status Complete" caption="A real run: 70 criteria from the Calculator demo's general-app-features.md." %}
+   {% include screenshot.html narrow=true file="progress-criteria-done" alt="SPECTRA progress page showing every criteria step done and the status Complete" caption="A run on a small example project: 3 criteria from one document." %}
 
 **Importing** reads a `.csv`, `.yaml`/`.yml` or `.json` file and merges it with what you have. Say "replace" if the
 import should overwrite existing criteria instead. No AI model is used for an import.

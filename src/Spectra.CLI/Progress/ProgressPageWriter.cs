@@ -179,6 +179,7 @@ public static class ProgressPageWriter
                     .status-badge.analyzing, .status-badge.scanning, .status-badge.scanning-tests, .status-badge.scanning-docs, .status-badge.classifying { background: var(--color-primary-light); color: var(--color-primary); }
                     .status-badge.analyzed { background: var(--color-passed-bg); color: var(--color-passed); }
                     .status-badge.generating, .status-badge.indexing, .status-badge.extracting-criteria, .status-badge.extracting, .status-badge.updating, .status-badge.verifying, .status-badge.analyzing-docs, .status-badge.analyzing-criteria, .status-badge.analyzing-automation, .status-badge.building-index, .status-badge.collecting-data, .status-badge.generating-html { background: var(--color-warning-bg); color: var(--color-warning); }
+                    .status-badge.waiting { background: var(--color-warning-bg); color: var(--color-warning); }
                     .status-badge.completed, .status-badge.success { background: var(--color-passed-bg); color: var(--color-passed); }
                     .status-badge.failed { background: var(--color-failed-bg); color: var(--color-failed); }
                     .status-badge.cancelled { background: #fef3c7; color: #b45309; }
@@ -394,6 +395,8 @@ public static class ProgressPageWriter
                     .verdict-grounded .verdict-badge { background: var(--color-passed); color: white; }
                     .verdict-partial .verdict-badge { background: #ca8a04; color: white; }
                     .verdict-hallucinated .verdict-badge { background: var(--color-failed); color: white; }
+                    .verdict-item .verdict-badge.verdict-flag { background: #475569; color: white; margin-left: 6px; }
+                    .verdict-item .verdict-badge.verdict-flag.dropped { background: #7f1d1d; }
                     .verdict-reason {
                         width: 100%;
                         font-size: 0.75rem;
@@ -600,8 +603,11 @@ public static class ProgressPageWriter
                 sb.Append(RenderProgressBars(progress));
             }
 
-            // Status card
-            sb.Append(BuildStatusCard(status, suite, message, timestamp));
+            // Status card. A seam run that is waiting for the user's approval says so (no spinner, no RUNNING look).
+            var awaitingApproval = status == "analyzed"
+                && root.TryGetProperty("seam", out var seamNode) && seamNode.ValueKind == JsonValueKind.Object
+                && seamNode.TryGetProperty("awaiting_approval", out var aa) && aa.ValueKind == JsonValueKind.True;
+            sb.Append(BuildStatusCard(status, suite, message, timestamp, awaitingApproval));
 
             // Analysis breakdown (when analyzed or later)
             if (root.TryGetProperty("analysis", out var analysis))
@@ -620,6 +626,13 @@ public static class ProgressPageWriter
                 if (written > 0 || generated > 0 || requested > 0)
                 {
                     sb.Append(BuildGenerationCards(requested, generated, written, rejected));
+                }
+
+                // Seam runs: the critic's verdict counts, from the grounding block the verdict/grounding steps keep current.
+                if (gen.TryGetProperty("grounding", out var grounding) && grounding.ValueKind == JsonValueKind.Object
+                    && (written > 0 || generated > 0))
+                {
+                    sb.Append(BuildGroundingCards(grounding));
                 }
             }
 
@@ -797,6 +810,8 @@ public static class ProgressPageWriter
             // Update
             "classifying" => (ProgressPhases.Update, 0),
             "updating" => (ProgressPhases.Update, 1),
+            // A generate run verifies too: its stepper has its own "verifying" step.
+            "verifying" when command == "generate" => (ProgressPhases.Generate, 3),
             "verifying" => (ProgressPhases.Update, 2),
             // Coverage
             "scanning-tests" => (ProgressPhases.Coverage, 0),
@@ -824,21 +839,24 @@ public static class ProgressPageWriter
     {
         if (!tokenUsage.TryGetProperty("total", out var total)) return "";
         var calls = total.TryGetProperty("calls", out var c) ? c.GetInt32() : 0;
-        if (calls == 0) return "";
-
         var tokensIn = total.TryGetProperty("tokens_in", out var ti) ? ti.GetInt32() : 0;
         var tokensOut = total.TryGetProperty("tokens_out", out var to) ? to.GetInt32() : 0;
         var totalTokens = total.TryGetProperty("total_tokens", out var tt) ? tt.GetInt32() : 0;
         var elapsed = total.TryGetProperty("elapsed_seconds", out var es) ? es.GetDouble() : 0;
+
+        // Seam runs report tokens only when the agent passed real figures; nothing to show means no cards.
+        if (calls == 0 && totalTokens == 0 && tokensIn == 0 && tokensOut == 0) return "";
         var costDisplay = tokenUsage.TryGetProperty("cost_display", out var cd) ? cd.GetString() ?? "" : "";
 
         var sb = new StringBuilder();
         sb.Append("""<div class="summary-grid">""");
-        sb.Append($"""<div class="summary-card"><div class="summary-number">{calls}</div><div class="summary-label">AI Calls</div></div>""");
+        if (calls > 0)
+            sb.Append($"""<div class="summary-card"><div class="summary-number">{calls}</div><div class="summary-label">AI Calls</div></div>""");
         sb.Append($"""<div class="summary-card"><div class="summary-number">{FormatKTokens(tokensIn)}</div><div class="summary-label">Tokens In</div></div>""");
         sb.Append($"""<div class="summary-card"><div class="summary-number">{FormatKTokens(tokensOut)}</div><div class="summary-label">Tokens Out</div></div>""");
         sb.Append($"""<div class="summary-card"><div class="summary-number">{FormatKTokens(totalTokens)}</div><div class="summary-label">Total Tokens</div></div>""");
-        sb.Append($"""<div class="summary-card"><div class="summary-number">{FormatSeconds(elapsed)}</div><div class="summary-label">AI Time</div></div>""");
+        if (elapsed > 0)
+            sb.Append($"""<div class="summary-card"><div class="summary-number">{FormatSeconds(elapsed)}</div><div class="summary-label">AI Time</div></div>""");
         sb.Append("</div>");
 
         if (!string.IsNullOrEmpty(costDisplay))
@@ -916,7 +934,7 @@ public static class ProgressPageWriter
         return sb.ToString();
     }
 
-    private static string BuildStatusCard(string status, string suite, string message, string timestamp)
+    private static string BuildStatusCard(string status, string suite, string message, string timestamp, bool awaitingApproval = false)
     {
         var spinnerHtml = status is "completed" or "failed" or "analyzed"
             ? ""
@@ -925,7 +943,7 @@ public static class ProgressPageWriter
         var statusLabel = status switch
         {
             "analyzing" => "Analyzing Documentation",
-            "analyzed" => "Analysis Complete",
+            "analyzed" => awaitingApproval ? "Waiting for Your Approval" : "Analysis Complete",
             "generating" => "Generating Tests",
             "scanning" => "Scanning Documents",
             "indexing" => "Indexing Documents",
@@ -955,7 +973,7 @@ public static class ProgressPageWriter
 
         return $$"""
             <div class="status-card">
-                <div class="status-badge {{status}}">{{spinnerHtml}} {{Escape(statusLabel)}}</div>
+                <div class="status-badge {{(awaitingApproval ? "waiting" : status)}}">{{spinnerHtml}} {{Escape(statusLabel)}}</div>
                 <div class="suite-name">{{Escape(suite)}}</div>
                 <div class="status-message">{{Escape(message)}}</div>
                 <div class="status-time">{{Escape(timeDisplay)}}</div>
@@ -1049,6 +1067,23 @@ public static class ProgressPageWriter
         if (rejected > 0)
             sb.Append($"""<div class="summary-card"><div class="summary-number red">{rejected}</div><div class="summary-label">Rejected</div></div>""");
 
+        sb.Append("</div>");
+        return sb.ToString();
+    }
+
+    private static string BuildGroundingCards(System.Text.Json.JsonElement grounding)
+    {
+        int Count(string key) => grounding.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
+        var grounded = Count("grounded");
+        var partial = Count("partial");
+        var hallucinated = Count("hallucinated");
+        if (grounded + partial + hallucinated == 0) return "";
+
+        var sb = new StringBuilder();
+        sb.Append("""<div class="summary-grid">""");
+        sb.Append($"""<div class="summary-card"><div class="summary-number green">{grounded}</div><div class="summary-label">Grounded</div></div>""");
+        sb.Append($"""<div class="summary-card"><div class="summary-number">{partial}</div><div class="summary-label">Partial</div></div>""");
+        sb.Append($"""<div class="summary-card"><div class="summary-number red">{hallucinated}</div><div class="summary-label">Hallucinated</div></div>""");
         sb.Append("</div>");
         return sb.ToString();
     }
@@ -1167,6 +1202,8 @@ public static class ProgressPageWriter
             var verdict = test.TryGetProperty("verdict", out var verdictProp) ? verdictProp.GetString() ?? "" : "";
             var score = test.TryGetProperty("score", out var scoreProp) ? scoreProp.GetDouble() : 0;
             var reason = test.TryGetProperty("reason", out var reasonProp) ? reasonProp.GetString() : null;
+            var repaired = test.TryGetProperty("repaired", out var repProp) && repProp.ValueKind == JsonValueKind.True;
+            var dropped = test.TryGetProperty("dropped", out var dropProp) && dropProp.ValueKind == JsonValueKind.True;
 
             var verdictClass = verdict switch
             {
@@ -1189,6 +1226,10 @@ public static class ProgressPageWriter
             sb.Append($"""<span class="verdict-id">{Escape(id)}</span>""");
             sb.Append($"""<span class="verdict-title">{Escape(title)}</span>""");
             sb.Append($"""<span class="verdict-badge">{Escape(verdict)}</span>""");
+            if (repaired)
+                sb.Append("""<span class="verdict-badge verdict-flag">repaired</span>""");
+            if (dropped)
+                sb.Append("""<span class="verdict-badge verdict-flag dropped">dropped</span>""");
             if (!string.IsNullOrEmpty(reason))
                 sb.Append($"""<div class="verdict-reason">{Escape(reason)}</div>""");
             sb.Append("</div>");

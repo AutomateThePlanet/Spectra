@@ -27,14 +27,22 @@ public sealed class UpdateTriageCommand : Command
         {
             var parse = context.ParseResult;
             var json = parse.GetValueForOption(GlobalOptions.OutputFormatOption) == OutputFormat.Json;
+            var suite = parse.GetValueForOption(suiteOption);
+            var dryRun = parse.GetValueForOption(dryRunOption);
             context.ExitCode = await UpdateTriageHandler.RunAsync(
                 Directory.GetCurrentDirectory(),
-                parse.GetValueForOption(suiteOption),
+                suite,
                 parse.GetValueForOption(allSuitesOption),
                 parse.GetValueForOption(noAutoAckOption),
-                parse.GetValueForOption(dryRunOption),
+                dryRun,
                 json,
                 context.GetCancellationToken());
+            if (context.ExitCode == 0 && !dryRun)
+            {
+                // The rich progress page: triage done, the groups to update are in the agent session.
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().UpdateTriaged(
+                    suite, "Source changes triaged: the tests to update are listed in your Claude Code session");
+            }
         });
     }
 }

@@ -48,6 +48,10 @@ public sealed class CompileExtractionPromptCommand : Command
             var component = context.ParseResult.GetValueForOption(componentOption);
             var outputFormat = context.ParseResult.GetValueForOption(GlobalOptions.OutputFormatOption);
             context.ExitCode = await RunAsync(doc, component, outputFormat == OutputFormat.Json, context.GetCancellationToken());
+            if (context.ExitCode == ExitSuccess && !string.IsNullOrWhiteSpace(doc))
+            {
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().CriteriaPrompted(doc);
+            }
         });
     }
 

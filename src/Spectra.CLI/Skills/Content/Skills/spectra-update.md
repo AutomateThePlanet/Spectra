@@ -37,7 +37,7 @@ user requests**.
 
 This session **never reads** docs, compiled prompts, test files, staging JSON or verdict files — the named subagent does
 that work and returns a few lines. Its own calls: `spectra` commands with small JSON output (triage, relink,
-`update-ack`, `ingest-grounding --all`, and `ingest-verdict --all` on the fallback), writes to `.spectra/progress.json`,
+`update-ack`, `ingest-grounding --all`, and `ingest-verdict --all` on the fallback),
 and Agent calls to `spectra-updater`, `spectra-repairer` — and to `spectra-critic` only on the fallback (Step 5a).
 
 The user's decisions stay here: which buckets to process, whether to re-verify, the REMOVED review, relinking, a test
@@ -47,7 +47,7 @@ subagent returns, as returned — this session's report is how the user learns w
 ## NON-STOP CONTRACT
 
 Every step below is a single `Bash(spectra *)` call, an Agent call to the `spectra-updater`,
-`spectra-repairer` or `spectra-critic` subagent, or a `Write` only to `.spectra/progress.json`. If no
+`spectra-repairer` or `spectra-critic` subagent. If no
 single `spectra` call covers a step, **STOP and report a missing affordance** — never work around it.
 Prohibited: shell loops over per-test verbs, piping spectra output to `python` / `jq` / any
 interpreter, reading docs, prompts, tests, staging or verdict files, editing a test's `.md` file
@@ -55,10 +55,7 @@ yourself, and rewriting a baseline file (`_source-baseline.json`) by hand.
 
 ## Update test cases for a suite
 
-**Step 0** — Run `spectra ai init-seam-progress`, then write `.spectra/progress.json`:
-```json
-{"phases":["Step 1 — Triage","Step 2 — Review","Step 5 — Edit tests","Step 7 — Report"],"active":0}
-```
+**Step 0** — Run `spectra ai init-seam-progress --flow update --suite <suite>`. It opens the live progress page (`.spectra-progress.html`); the CLI commands below feed it, so write nothing else for progress.
 
 **Step 1** — Triage (deterministic, no model):
 ```
@@ -106,11 +103,7 @@ Then, before the first group is edited, ask once: "Re-verify the edited tests wi
 answer (`verify: yes` or `verify: no`) goes to every `spectra-updater` and `spectra-repairer` call of this run; don't
 ask again. With `no`, the edited tests are collected as **unverified** for the report.
 
-Update `.spectra/progress.json` (G = number of selected groups):
-`{"phases":[…as above…],"active":2,"loop":{"current":0,"total":G,"label":"starting"}}`
-
-**Step 5** — For each selected group (g = 1..G), one at a time — never in parallel — set the loop to
-`{"current":g,"total":G,"label":"group g/G: <group>"}`, then invoke the `spectra-updater` subagent with the Agent tool,
+**Step 5** — For each selected group (g = 1..G), one at a time — never in parallel — invoke the `spectra-updater` subagent with the Agent tool,
 passing `suite: <suite>`, `group: <group>` and `verify: yes|no` — nothing else. It edits, stages and ingests the tests
 (retrying a failed test at most twice), has `spectra-critic` re-verify each `written` test (with `verify: yes`), and
 returns one line per test:
@@ -194,13 +187,13 @@ spectra ai update-ack --suite <suite> --ids <id1>,<id2> --output-format json --v
 Only tests the user actually reviewed. A test neither edited nor acknowledged stays in triage — nothing is deferred
 silently.
 
-**Step 7** — Set `"active":3`, then report for the suite, from the returned lines and the commands you ran: the bucket counts, COSMETIC auto-acknowledged, tests edited,
+**Step 7** — Report for the suite, from the returned lines and the commands you ran: the bucket counts, COSMETIC auto-acknowledged, tests edited,
 returned unchanged, acknowledged and still pending (with ids and bucket), REMOVED / CRITERIA_REMOVED left for the user,
 tests failed after retries (with error codes), each `baseline:` and `warning:` line, and unbaselined tests. For the
 re-verification (Step 5a), the counts with ids: grounded, partial (flagged for review), hallucinated (waiting for the
 user's choice), unverified (declined or not run), and manual verdict kept.
 
-Write `.spectra/progress.json`: `{"active":4}` (terminal — seam-progress page renders Complete).
+Last, run `spectra ai finish-seam-progress` — it completes the progress page.
 
 ## Update all suites
 

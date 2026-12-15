@@ -240,6 +240,15 @@ public sealed class IngestVerdictCommand : Command
                 testId, result.Result.Verdict.ToString().ToLowerInvariant(), result.Result.Score, result.Drops ? "drop" : "pass"));
         }
 
+        if (!dryRun)
+        {
+            // The rich progress page: the verification bar and the per-test verdict list.
+            Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().Verdicts(results
+                .Select(v => new Spectra.CLI.Progress.SeamVerdict(
+                    v.Id, indexLookup.TryGetValue(v.Id, out var e) ? e.Title : v.Id, v.Verdict, v.Score))
+                .ToList());
+        }
+
         EmitBatchResult(json, dryRun, suite, grounded, partial, hallucinated, errors, stale, results, notFound);
         return ExitSuccess;
     }

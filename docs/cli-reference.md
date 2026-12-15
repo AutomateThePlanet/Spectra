@@ -1000,14 +1000,24 @@ skipped once its block is written. Never double-processes a completed test; neve
 > same seam too (`spectra docs changed` → `compile-extraction-prompt` → in-session turn →
 > `ingest-criteria`), so there is no `spectra auth`/Copilot authentication step anymore.
 
-### `spectra ai init-seam-progress`
+### `spectra ai init-seam-progress` and `spectra ai finish-seam-progress`
 
-Writes `.spectra/seam-progress.html`, a throwaway page that polls the seam's progress file so you can watch a long
-skill-driven run (generation, criteria, update) in the browser. The skills call it; it is gitignored.
+`init-seam-progress` starts the progress page `.spectra-progress.html` (the same page the rest of SPECTRA uses) for a
+long skill-driven run and opens it in your browser. The seam commands then feed it as they run: the analysis with its
+category and technique breakdown (the page says **Waiting for Your Approval** until you answer), generation batch by
+batch, the critic's verdicts per test (grounded, partial, hallucinated, repaired, dropped) and the final run summary.
+The page carries its data inline, so it works when opened from disk. Both files (`.spectra-progress.html` and
+`.spectra-result.json`) are gitignored.
+
+`finish-seam-progress` is the skill's last step: it completes the page. SPECTRA cannot see the agent's tokens, so token
+cards appear only when the caller passes real figures (`--tokens-in`, `--tokens-out`, optionally `--ai-calls`,
+`--ai-seconds`).
 
 ```bash
-spectra ai init-seam-progress            # write the page and open it
-spectra ai init-seam-progress --no-open  # CI / headless: write it only
+spectra ai init-seam-progress --suite checkout   # start a generation run and open the page
+spectra ai init-seam-progress --flow extract-criteria  # or: --flow update --suite checkout
+spectra ai init-seam-progress --no-open          # CI / headless: write it only
+spectra ai finish-seam-progress                  # complete the run (--failed marks it failed)
 ```
 
 ### Generation (in-session via the `spectra-generate` skill)

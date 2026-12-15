@@ -172,6 +172,7 @@ public sealed class IngestGroundingCommand : Command
         var suppressed = new List<string>();
         int reviewRecordsPreserved = 0, reviewsApplied = 0;
         var pendingReviews = new PendingReviewStore(currentDir);
+        var writtenForProgress = new List<Spectra.CLI.Progress.SeamVerdict>();
 
         var verdictFiles = Directory.GetFiles(verdictDir, "critic-verdict-*.json").OrderBy(f => f);
         foreach (var vf in verdictFiles)
@@ -258,6 +259,12 @@ public sealed class IngestGroundingCommand : Command
             if (result.IsSuccess)
             {
                 written++;
+                if (!dryRun && result.Grounding is { } wg)
+                {
+                    writtenForProgress.Add(new Spectra.CLI.Progress.SeamVerdict(
+                        testId, testEntry.Title, wg.Verdict.ToString().ToLowerInvariant(), wg.Score));
+                }
+
                 if (result.ReraiseSuppressed) suppressed.Add(testId);
                 if (result.ReviewRecordPreserved) reviewRecordsPreserved++;
                 if (result.PendingReviewApplied)
@@ -268,6 +275,9 @@ public sealed class IngestGroundingCommand : Command
             }
             else errors++;
         }
+
+        // The rich progress page: grounding written (and repaired tests re-verified).
+        Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().GroundingWritten(writtenForProgress, repaired);
 
         EmitBatchResult(json, dryRun, suite, written, skippedAlreadyWritten, skippedPartialPreRepair, errors, manual, stale,
             hallucinated, notFound, reVerify, suppressed, reviewRecordsPreserved, reviewsApplied);
@@ -456,6 +466,8 @@ public sealed class IngestGroundingCommand : Command
             }
 
             var g = result.Grounding!;
+            Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().GroundingWritten(
+                [new Spectra.CLI.Progress.SeamVerdict(testId, entry.Title, g.Verdict.ToString().ToLowerInvariant(), g.Score)], repaired);
             if (json)
             {
                 Console.Out.WriteLine(JsonSerializer.Serialize(new

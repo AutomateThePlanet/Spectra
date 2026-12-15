@@ -148,6 +148,10 @@ public sealed class IngestTestsCommand : Command
 
         if (result.IsSuccess)
         {
+            // The rich progress page: this batch's tests were written.
+            Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().TestsIngested(suite, result.PersistedTests
+                .Select(t => new Spectra.CLI.Progress.SeamWrittenTest(t.Id, t.Title,
+                    Path.GetRelativePath(currentDir, TestFileWriter.GetFilePath(testsPath, suite, t.Id)))).ToList());
             BaselineCommandIO.PrintWarnings(warnings);
             if (json)
             {

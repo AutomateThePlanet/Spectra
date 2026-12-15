@@ -97,6 +97,13 @@ public sealed class IngestCriteriaCommand : Command
 
         if (result.IsSuccess)
         {
+            if (!dryRun)
+            {
+                // The rich progress page: one more document processed.
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().CriteriaIngested(
+                    result.Doc ?? doc, result.Changeset?.Added.Count ?? 0, result.Changeset?.Modified.Count ?? 0, result.PersistedCriteria.Count);
+            }
+
             // Spec 079: the success JSON is the whole of stdout in JSON mode; the human changeset summary goes to
             // stderr there, and to stdout in human mode. It is never suppressed.
             if (json)

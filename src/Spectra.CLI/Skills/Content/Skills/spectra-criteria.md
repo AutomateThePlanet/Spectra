@@ -25,17 +25,14 @@ There is **no** `spectra ai analyze --extract-criteria` model call anymore. Do n
 
 ## Extract acceptance criteria from documentation
 
-**Step 0 — Initialize live progress.** Run this FIRST, before anything else:
+**Step 0 — Start the live progress page.** Run this FIRST, before anything else:
 
 Run with the Bash tool:
 ```
-spectra ai init-seam-progress
+spectra ai init-seam-progress --flow extract-criteria
 ```
 
-Write `.spectra/progress.json` with the Write tool:
-```json
-{"phases":["Step 1 — Find changed docs","Step 2 — Extract criteria","Step 3 — Summarize"],"active":0}
-```
+The CLI commands feed the page (`.spectra-progress.html`); write nothing else for progress.
 
 ### Step 1 — Find the work-list (deterministic, no model)
 
@@ -87,20 +84,10 @@ Otherwise leave it; it stays reported as `deleted` and nothing is removed.
 
 The Step 2 work-list is the `new` and `changed` entries only.
 
-Update `.spectra/progress.json` — N = number of `new` + `changed` docs:
-```json
-{"phases":["Step 1 — Find changed docs","Step 2 — Extract criteria","Step 3 — Summarize"],"active":1,"loop":{"current":0,"total":N,"label":"starting"}}
-```
-
 ### Step 2 — Per changed document: the extractor subagent
 
 For EACH `new` or `changed` entry (i = 1..N), in order — one at a time, never in parallel (one criteria lock,
-one shared `.spectra/criteria.json`) — update progress.json first:
-```json
-{"phases":["Step 1 — Find changed docs","Step 2 — Extract criteria","Step 3 — Summarize"],"active":1,"loop":{"current":i,"total":N,"label":"doc i/N: <path>"}}
-```
-
-Then invoke the `spectra-extractor` subagent with the Agent tool, passing `doc: <path>` and
+one shared `.spectra/criteria.json`) — invoke the `spectra-extractor` subagent with the Agent tool, passing `doc: <path>` and
 `component: <component>` from the entry — nothing else. It compiles the extraction prompt, extracts,
 ingests (with its own bounded retries), and returns:
 - one outcome line: `<path> | extracted`, `<path> | unchanged`, `<path> | rejected` or
@@ -114,8 +101,6 @@ ingests (with its own bounded retries), and returns:
 Report every line, as returned, to the user. A `failed` document is reported and the next document runs. A
 `stop:` line → report it and continue with the next document. A document with no outcome line is reported
 as "outcome unknown"; do not read files to find out.
-
-Update `.spectra/progress.json`: `{"active":2}` after the loop completes.
 
 ### Step 3 — Summarize
 
@@ -131,7 +116,7 @@ Report one combined changeset summary, built from the returned lines:
 Suggest next steps: "Update the tests that reference removed criteria?", "Run coverage analysis?" or
 "Generate test cases for uncovered criteria?"
 
-Write `.spectra/progress.json`: `{"active":3}` (terminal — seam-progress page renders Complete).
+Last, run `spectra ai finish-seam-progress` — it completes the progress page.
 
 ---
 

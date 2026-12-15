@@ -39,13 +39,21 @@ public sealed class CompileUpdatePromptCommand : Command
         this.SetHandler(async context =>
         {
             var parse = context.ParseResult;
+            var suite = parse.GetValueForOption(suiteOption);
+            var testId = parse.GetValueForOption(testIdOption);
+            var group = parse.GetValueForOption(groupOption);
             context.ExitCode = await RunAsync(
                 Directory.GetCurrentDirectory(),
-                parse.GetValueForOption(suiteOption),
-                parse.GetValueForOption(testIdOption),
-                parse.GetValueForOption(groupOption),
+                suite,
+                testId,
+                group,
                 parse.GetValueForOption(GlobalOptions.OutputFormatOption) == OutputFormat.Json,
                 context.GetCancellationToken());
+            if (context.ExitCode == 0 && !string.IsNullOrWhiteSpace(suite))
+            {
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().UpdatePrompted(
+                    suite, string.IsNullOrWhiteSpace(testId) ? $"group {group}" : $"test {testId}");
+            }
         });
     }
 
