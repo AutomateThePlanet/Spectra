@@ -17,12 +17,13 @@ public static class ProgressPageWriter
     /// <param name="htmlPath">Path to write the HTML file.</param>
     /// <param name="jsonData">Current result JSON to embed inline.</param>
     /// <param name="isTerminal">True if status is completed/failed/cancelled — omits auto-refresh.</param>
-    public static void WriteProgressPage(string htmlPath, string jsonData, bool isTerminal, string? title = null)
+    public static void WriteProgressPage(string htmlPath, string jsonData, bool isTerminal, string? title = null,
+        DateTimeOffset? now = null)
     {
         try
         {
             var workspaceRoot = Path.GetDirectoryName(htmlPath) ?? Directory.GetCurrentDirectory();
-            var html = BuildHtml(jsonData, isTerminal, workspaceRoot, title);
+            var html = BuildHtml(jsonData, isTerminal, workspaceRoot, title, now ?? DateTimeOffset.UtcNow);
             var tempPath = htmlPath + ".tmp";
             using (var fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.Read))
             using (var writer = new StreamWriter(fs, Encoding.UTF8))
@@ -47,7 +48,8 @@ public static class ProgressPageWriter
     {
     }
 
-    private static string BuildHtml(string jsonData, bool isTerminal, string workspaceRoot, string? title = null)
+    private static string BuildHtml(string jsonData, bool isTerminal, string workspaceRoot, string? title = null,
+        DateTimeOffset? now = null)
     {
         var refreshTag = ""; // Refresh handled by JavaScript below
         var escapedJson = HttpUtility.HtmlEncode(jsonData);
@@ -178,7 +180,7 @@ public static class ProgressPageWriter
                     }
                     .status-badge.analyzing, .status-badge.scanning, .status-badge.scanning-tests, .status-badge.scanning-docs, .status-badge.classifying { background: var(--color-primary-light); color: var(--color-primary); }
                     .status-badge.analyzed { background: var(--color-passed-bg); color: var(--color-passed); }
-                    .status-badge.generating, .status-badge.indexing, .status-badge.extracting-criteria, .status-badge.extracting, .status-badge.updating, .status-badge.verifying, .status-badge.analyzing-docs, .status-badge.analyzing-criteria, .status-badge.analyzing-automation, .status-badge.building-index, .status-badge.collecting-data, .status-badge.generating-html { background: var(--color-warning-bg); color: var(--color-warning); }
+                    .status-badge.generating, .status-badge.indexing, .status-badge.extracting-criteria, .status-badge.extracting, .status-badge.updating, .status-badge.verifying, .status-badge.repairing, .status-badge.analyzing-docs, .status-badge.analyzing-criteria, .status-badge.analyzing-automation, .status-badge.building-index, .status-badge.collecting-data, .status-badge.generating-html { background: var(--color-warning-bg); color: var(--color-warning); }
                     .status-badge.waiting { background: var(--color-warning-bg); color: var(--color-warning); }
                     .status-badge.completed, .status-badge.success { background: var(--color-passed-bg); color: var(--color-passed); }
                     .status-badge.failed { background: var(--color-failed-bg); color: var(--color-failed); }
@@ -461,6 +463,7 @@ public static class ProgressPageWriter
                         font-size: 0.8rem;
                     }
                     @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+                    {{ProgressActivityRenderer.Css}}
                     .refresh-indicator {
                         display: inline-flex;
                         align-items: center;
@@ -522,7 +525,7 @@ public static class ProgressPageWriter
                     <span class="nav-title">{{Escape(title ?? "Progress")}}</span>
                 </nav>
                 <div class="container" data-workspace="{{escapedRoot}}">
-                    {{BuildBody(jsonData, isTerminal, workspaceRoot)}}
+                    {{BuildBody(jsonData, isTerminal, workspaceRoot, now ?? DateTimeOffset.UtcNow)}}
                 </div>
                 <script>
                     // Restore scroll position if we just auto-reloaded.
@@ -561,6 +564,8 @@ public static class ProgressPageWriter
                         }, isTerminal ? 5000 : 1500);
                     })();
 
+                    {{ProgressActivityRenderer.Script}}
+
                     // File links: open vscode:// URIs via JavaScript click handler
                     // (browsers block direct <a href="vscode://..."> from file:// pages)
                     document.addEventListener('click', function(e) {
@@ -576,7 +581,7 @@ public static class ProgressPageWriter
             """;
     }
 
-    private static string BuildBody(string jsonData, bool isTerminal, string workspaceRoot)
+    private static string BuildBody(string jsonData, bool isTerminal, string workspaceRoot, DateTimeOffset now)
     {
         // Parse JSON to extract fields for server-side rendering
         try
@@ -608,6 +613,9 @@ public static class ProgressPageWriter
                 && root.TryGetProperty("seam", out var seamNode) && seamNode.ValueKind == JsonValueKind.Object
                 && seamNode.TryGetProperty("awaiting_approval", out var aa) && aa.ValueKind == JsonValueKind.True;
             sb.Append(BuildStatusCard(status, suite, message, timestamp, awaitingApproval));
+
+            // Live activity, per-test status, last events and per-step timings — only what the CLI recorded.
+            sb.Append(ProgressActivityRenderer.Build(root, now, isTerminal, awaitingApproval));
 
             // Analysis breakdown (when analyzed or later)
             if (root.TryGetProperty("analysis", out var analysis))
@@ -812,6 +820,8 @@ public static class ProgressPageWriter
             "updating" => (ProgressPhases.Update, 1),
             // A generate run verifies too: its stepper has its own "verifying" step.
             "verifying" when command == "generate" => (ProgressPhases.Generate, 3),
+            // Repair stays on the generation page, between Verifying and Completed.
+            "repairing" => (ProgressPhases.Generate, 4),
             "verifying" => (ProgressPhases.Update, 2),
             // Coverage
             "scanning-tests" => (ProgressPhases.Coverage, 0),
@@ -914,6 +924,7 @@ public static class ProgressPageWriter
                 "classifying" => "Classifying",
                 "updating" => "Updating",
                 "verifying" => "Verifying",
+                "repairing" => "Repairing",
                 "scanning-tests" => "Scanning Tests",
                 "analyzing-docs" => "Analyzing Docs",
                 "analyzing-criteria" => "Analyzing Criteria",
@@ -951,6 +962,7 @@ public static class ProgressPageWriter
             "classifying" => "Classifying Tests",
             "updating" => "Updating Tests",
             "verifying" => "Verifying Tests",
+            "repairing" => "Repairing Tests",
             "scanning-tests" => "Scanning Test Suites",
             "analyzing-docs" => "Analyzing Documentation Coverage",
             "analyzing-criteria" => "Analyzing Acceptance Criteria Coverage",

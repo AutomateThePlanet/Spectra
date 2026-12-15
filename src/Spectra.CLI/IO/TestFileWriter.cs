@@ -276,6 +276,12 @@ public sealed class TestFileWriter
             e.Emit(new SequenceEnd());
         }
 
+        if (!string.IsNullOrWhiteSpace(g.PartialReason))
+        {
+            EmitPlain(e, "partial_reason");
+            EmitString(e, g.PartialReason);
+        }
+
         if (!string.IsNullOrWhiteSpace(g.Source))
         {
             EmitPlain(e, "source");

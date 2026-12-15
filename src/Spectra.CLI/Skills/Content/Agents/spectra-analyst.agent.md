@@ -30,6 +30,10 @@ on is in them.
 
 ## Procedure
 
+**0. Report the start** (one Bash call; it only feeds the live progress page): `spectra ai progress-note --step analysis --status started`.
+When you end — with the recommendation, a refusal or a stop — make one last call:
+`spectra ai progress-note --step analysis --status done --detail "<N> behaviours"` (or `--status failed --detail "<reason>"`).
+
 **1. Compile the analysis prompt** (Bash, capture stdout):
 ```
 spectra ai compile-analysis-prompt --suite <suite> --doc-suite <doc_suite> --focus "<focus>" --output-format json

@@ -64,10 +64,11 @@ spectra ai compile-prompt --suite X (--batch B1 | --count N | --from-description
 spectra ai ingest-tests X --from FILE
 spectra ai compile-critic-prompt --suite X --test ID [--docs PATH] [--full-docs]
 spectra ai ingest-verdict --suite X --all [--ids a,b] | spectra ai ingest-verdict --from FILE
-spectra ai ingest-grounding --suite X (--all [--ids a,b] [--repaired] | --test ID)
+spectra ai ingest-grounding --suite X (--all [--ids a,b] [--repaired] [--skip-repair] | --test ID)
 spectra ai audit-grounding --suite X [--action ground|repair|review|critic|none] [--ids a,b]
 spectra ai compile-repair-prompt --suite X --test ID | spectra ai compile-repair-batch --suite X
 spectra ai review-flagged --suite X | spectra ai record-drop --suite X --test ID [--reason R]
+spectra ai progress-note --step analysis|generate|critic|repair|recritic --status started|done|failed [--test ID]
 
 # Criteria seam (driven by the spectra-criteria skill)
 spectra docs changed [--include-unchanged]
@@ -124,6 +125,7 @@ that drives the system under test is unrelated to SPECTRA's removed execution ad
 
 | Spec | Summary |
 |------|---------|
+| 105 | Faster generation: batch critics in parallel (`generation.critic_parallelism`, default 4), no repair for partials that only lack doc detail (`generation.repair: auto\|ask\|off`, `partial_reason: needs-doc-detail`), "Repairing" step on the generate page, `ai progress-note` live activity + stall warning, per-step timings in `.spectra-result.json` |
 | 104 | `spectra init --agent` for copilot/cursor/devin/codex/gemini/antigravity/kiro/opencode (`src/Spectra.CLI/Install/`, neutral emit-time transform, `.spectra/manifest.<agent>.json`); Claude install byte-identical (`ClaudeInstallGoldenTests`) |
 | 103 | Human review record (merged from `078-human-review-record`): `review-flagged --action`, `reviewed_by/at`, `--re-verify`, suppression, staged `--fix` review |
 | 102 | Review fixes for 101: critic uses the critic-verification template, case-insensitive ref grouping, no re-critic for unchanged repairs, `created:` lines, `Agent` tool name |
@@ -132,14 +134,12 @@ that drives the system under test is unrelated to SPECTRA's removed execution ad
 | 099 | Performance and cleanup: one suite parse per ingest, layout-free read-only parses, dead code removed, 0 warnings |
 | 098 | Correctness fixes: legacy `ai.critic` ignored, audit actions by verdict, `generation.coverage_threshold` |
 | 097 | Verification hardening: `--ids` grounding, truthful `audit-grounding`, stale-verdict refusals, `ai.critic.model` |
-| 096 | Workspace safety: `update-skills` keeps edits, safe `suite delete`, `validate` exit 1, gitignore markers |
-| 095 | One per-behaviour coverage rule; plans batch only uncovered behaviours |
+| 095–096 | One per-behaviour coverage rule (plans batch only uncovered behaviours); workspace safety: `update-skills` keeps edits, safe `suite delete`, `validate` exit 1 |
 | 094 | Section-scoped generation batches (`compile-prompt --batch`, `.spectra/generation-plan/`) |
 | 093 | `spectra-generate` orchestrates `spectra-analyst` / `spectra-generator` subagents; `ingest-verdict --all` results |
 | 092 | Update and criteria skills orchestrate `spectra-updater` / `spectra-repairer` / `spectra-extractor` subagents |
 | 091 | Review fixes for 090: `compiled_at` freshness, `ingest-grounding --ids`, kept hallucinated tests |
-| 090 | Re-verify after update: edits drop the verdict, `VERDICT_STALE`, `failed-<id>.json`, safe delete |
-| 088–089 | Update prompts with section diffs and linked criteria; `--group` prompts; staged batch ingest (089: separate repair staging, `unchanged_pending`, exit 8) |
+| 090–091 | Re-verify after update: edits drop the verdict, `VERDICT_STALE`, `failed-<id>.json`, safe delete; `compiled_at` freshness, `ingest-grounding --ids`, kept hallucinated tests |
 | 086–087 | Read-only git: `relink-sources`, RELINK bucket, history bootstrap, `docs topology` (087: submodules, git env, case-insensitive renames) |
 | 084–085 | Source-change baseline: `update-triage`, `update-ack`, `source-baseline` (085: one anchor matcher, `--keep-baseline`) |
 | 083 | One config rule: no section is ever required; checked against the init template |

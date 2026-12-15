@@ -20,7 +20,7 @@ verdict — only your final lines.
 ## Rules
 
 - **Never ask the user** anything — the main session asks.
-- **Never start a subagent** other than `spectra-critic`, once per test you created (step 4) — the main
+- **Never start a subagent** other than `spectra-critic`, once per test you created (step 4, up to `critic_parallelism` at once) — the main
   session routes each test by your verdict lines.
 - **Never edit a test's `.md` file** — every test goes through `.spectra/generated.json` and
   `ingest-tests`.
@@ -33,6 +33,10 @@ verdict — only your final lines.
   working around it.
 
 ## Procedure
+
+**0. Report the start** (one Bash call; it only feeds the live progress page): `spectra ai progress-note --step generate --status started --detail "batch <batch>"`.
+When you end — after the verdict lines, or on a `failed` line — one last call: `spectra ai progress-note --step generate --status done --detail "<n> tests"`
+(or `--status failed --detail "<error_code>"`).
 
 **1. Compile the batch's prompt** (Bash):
 ```
@@ -73,11 +77,12 @@ spectra ai ingest-tests <suite> --from .spectra/generated.json --output-format j
 - Exit 1 → an error. If it says the tests were persisted (`persisted` ids, e.g. the baseline could not
   be recorded), give their lines first; then `failed <error_code>: <errors[0]>`.
 
-**4. Verify with the critic** (Spec 101). For each id in `ids` (the tests the ingest persisted), one at a time, start the
-`spectra-critic` subagent with the Agent tool, passing only `suite: <suite>` and `test: <id>` — no state of
-yours, no file path, no prompt text. Each call is a fresh critic: it compiles its own prompt and writes
-`.spectra/verdicts/critic-verdict-<id>.json`. Keep its final line (`<id> | <verdict> <score>` or
-`<id> | failed: <reason>`); never read the verdict file.
+**4. Verify with the critic** (Spec 101, 105). For each id in `ids` (the tests the ingest persisted), in parallel, start the `spectra-critic` subagent with the Agent tool, passing only `suite: <suite>` and `test: <id>` — no state of
+yours, no file path, no prompt text. Critics only read, so start them **in parallel**: `critic_parallelism` (a number in the
+result of your last ingest call; 4 when it is absent) is how many at once. Take the ids in groups of at most that many; for
+each group send **one message with one Agent call per id**, wait for the whole group, then start the next. Each call is a
+fresh critic: it compiles its own prompt and writes `.spectra/verdicts/critic-verdict-<id>.json`. Keep each critic's final
+line (`<id> | <verdict> <score>` or `<id> | failed: <reason>`); never read a verdict file.
 - If you have no Agent tool, or your first Agent call fails before any critic ran (subagent nesting is turned
   off), skip the rest of this step and add one line `critic: not run` — the main session runs the critic.
 
@@ -86,11 +91,12 @@ Then one call (Bash):
 spectra ai ingest-verdict --suite <suite> --all --ids <id1>,<id2> --output-format json
 ```
 For each id with no entry in `results` (its critic failed, its verdict JSON is damaged, or the id is listed under
-`stale` or `not_found`): start the critic once more for it, then run the ingest once more for those ids.
+`stale` or `not_found`): start the critic once more for it (those retries too in one message), then run the ingest once more for those ids.
 
 Then add one verdict line per id:
 - `<id> | verdict <verdict> <score>` — from its `results` entry, when the critic's final line names the same verdict,
-  or the critic gave no final line (it counts as agreeing);
+  or the critic gave no final line (it counts as agreeing); for a `partial` verdict add the entry's `repair` value as a last
+  word (`repair`, `needs-doc-detail`, `repair-off` or `ask`): `<id> | verdict partial <score> needs-doc-detail`;
 - `<id> | critic-disagrees <verdict> (critic: <the critic's final line>)` — when the critic's line names a different
   verdict than `results`;
 - `<id> | unverified: <reason>` — still no `results` entry after the retry (the critic's `failed:` reason, `stale`,

@@ -54,6 +54,8 @@ public sealed class IngestGroundingCommand : Command
         var fromOption = new Option<string?>("--from", "Verdict JSON file path (default: .spectra/verdicts/critic-verdict-{id}.json)");
         var repairedFlag = new Option<bool>("--repaired", "Mark test as repaired (sets repaired: true in the grounding block)");
         var repairAttemptsOption = new Option<int>("--repair-attempts", () => 0, "Number of repair attempts performed");
+        var skipRepairFlag = new Option<bool>("--skip-repair",
+            "With --all: write the listed partial verdicts as they are (reason repair-declined) — the user said no to a repair");
         var idsOption = new Option<string?>("--ids", "With --all: only these tests (comma-separated); required with --all --repaired (Spec 091)");
         // Spec 103 (FR-003/FR-010): without it the batch skips every grounded test, so a second verification pass writes
         // nothing: the review record is never carried forward and suppression never fires. The default skip stays.
@@ -65,6 +67,7 @@ public sealed class IngestGroundingCommand : Command
         AddOption(allFlag);
         AddOption(fromOption);
         AddOption(repairedFlag);
+        AddOption(skipRepairFlag);
         AddOption(repairAttemptsOption);
         AddOption(idsOption);
         AddOption(reVerifyFlag);
@@ -83,6 +86,7 @@ public sealed class IngestGroundingCommand : Command
             var json = outputFormat == OutputFormat.Json;
             var dryRun = context.ParseResult.GetValueForOption(GlobalOptions.DryRunOption);
             var reVerify = context.ParseResult.GetValueForOption(reVerifyFlag);
+            var skipRepair = context.ParseResult.GetValueForOption(skipRepairFlag);
 
             // Spec 091 (FR-006a, FR-007): argument checks, in order, before any config, index or verdict is read.
             if (all && !string.IsNullOrEmpty(testId))
@@ -120,7 +124,7 @@ public sealed class IngestGroundingCommand : Command
             else if (all)
             {
                 context.ExitCode = await RunBatchAsync(
-                    suite, repaired, repairAttempts, idsGiven ? ids : null, reVerify, json, dryRun, context.GetCancellationToken());
+                    suite, repaired, repairAttempts, idsGiven ? ids : null, reVerify, json, dryRun, context.GetCancellationToken(), skipRepair);
             }
             else
             {
@@ -134,7 +138,7 @@ public sealed class IngestGroundingCommand : Command
 
     private static async Task<int> RunBatchAsync(
         string suite, bool repaired, int repairAttempts, IReadOnlyList<string>? ids, bool reVerify, bool json, bool dryRun,
-        CancellationToken ct)
+        CancellationToken ct, bool skipRepair = false)
     {
         var currentDir = Directory.GetCurrentDirectory();
         var testsDir = await ResolveTestsDirAsync(currentDir, ct);
@@ -163,6 +167,7 @@ public sealed class IngestGroundingCommand : Command
         }
 
         var parser = new TestCaseParser(captureLayout: false);
+        var settings = await GenerationSettings.LoadAsync(currentDir, ct);
         var service = new GroundingWriteBackService(new TestFileWriter());
         int written = 0, skippedAlreadyWritten = 0, skippedPartialPreRepair = 0, errors = 0;
         var manual = new List<string>();
@@ -245,7 +250,16 @@ public sealed class IngestGroundingCommand : Command
             // Pre-repair filter: without --repaired, skip partial verdicts.
             // Partial tests need one repair attempt before their grounding block is written. Spec 103: a re-verified test
             // is past that stage; its partial verdict is written, which is what re-raises (or suppresses) it.
-            if (!repaired && !(reVerify && previouslyGrounded)
+            // generation.repair: a partial that no repair can help (its unsupported claims are test data, preconditions or exact
+            // UI text the document doesn't state), or one the user declined to repair, is written as partial, with its reason.
+            string? partialReason = null;
+            if (string.Equals(verdictStr, "partial", StringComparison.OrdinalIgnoreCase)
+                && RepairClassifier.DecideForVerdictJson(verdictJson, settings.Repair) is { } decision)
+            {
+                partialReason = decision.PartialReason ?? (skipRepair && !repaired ? RepairClassifier.RepairDeclined : null);
+            }
+
+            if (!repaired && !(reVerify && previouslyGrounded) && partialReason is null
                 && string.Equals(verdictStr, "partial", StringComparison.OrdinalIgnoreCase))
             {
                 skippedPartialPreRepair++;
@@ -255,7 +269,7 @@ public sealed class IngestGroundingCommand : Command
             // Write grounding block — reuses same service as per-test mode (no code duplication)
             var pending = await pendingReviews.LoadAsync(suite, testId, ct);
             var result = await service.WriteAsync(
-                testFilePath, verdictJson, repairAttempts, repaired, ct, dryRun, pendingReview: pending);
+                testFilePath, verdictJson, repairAttempts, repaired, ct, dryRun, pendingReview: pending, partialReason: partialReason);
             if (result.IsSuccess)
             {
                 written++;

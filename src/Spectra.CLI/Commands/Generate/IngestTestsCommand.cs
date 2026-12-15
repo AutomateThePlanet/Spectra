@@ -6,6 +6,7 @@ using Spectra.CLI.Generation;
 using Spectra.CLI.Infrastructure;
 using Spectra.CLI.IO;
 using Spectra.CLI.Options;
+using Spectra.CLI.Verification;
 using Spectra.Core.Index;
 using Spectra.Core.Models;
 using Spectra.Core.Models.Config;
@@ -161,7 +162,9 @@ public sealed class IngestTestsCommand : Command
                     persisted = result.PersistedTests.Count,
                     ids = result.PersistedTests.Select(t => t.Id).ToArray(),
                     baseline = baselineSummary!.ToJson(),
-                    warnings
+                    warnings,
+                    // generation.critic_parallelism: how many critics the generator may start at once for these ids.
+                    critic_parallelism = (await GenerationSettings.LoadAsync(currentDir, ct)).CriticParallelism
                 }));
             }
             else

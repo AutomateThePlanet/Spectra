@@ -16,7 +16,7 @@ public sealed class SeamProgressPageStatesTests : IDisposable
     public SeamProgressPageStatesTests()
     {
         Directory.CreateDirectory(_root);
-        _tracker = new SeamRunTracker(_root);
+        _tracker = new SeamRunTracker(_root) { Clock = () => new DateTimeOffset(2026, 1, 1, 10, 0, 0, TimeSpan.Zero) };
     }
 
     public void Dispose()

@@ -22,7 +22,7 @@ Every checked test gets one of these labels. They are the exact words the skills
 | Label | What it means | What happens |
 |---|---|---|
 | **grounded** | Every step and expected result is backed by your docs. | The test is kept. |
-| **partial** | Most of the test is backed by your docs, but at least one detail isn't. | One automatic repair, then a new check. If it's still partial, the test is **flagged**. |
+| **partial** | Most of the test is backed by your docs, but at least one detail isn't. | If the test made up behaviour, one automatic repair, then a new check; if it's still partial, the test is **flagged**. If only a detail your docs don't state is missing, it isn't repaired — see [below](#repair-and-missing-detail). |
 | **hallucinated** | The test invents behaviour or contradicts your docs. | The test is deleted and the reason is recorded. |
 | **flagged** | A partial test that the repair didn't fix. | It waits for you: accept, fix, regenerate or delete ([Review flagged tests](review)). |
 | **unverified** | The check hasn't run for this test, or couldn't finish. | Ask your agent to run the critic again; `spectra ai audit-grounding` lists these tests. |
@@ -64,6 +64,37 @@ grounding:
 `critic` names the model that checked the test. When your agent's main session runs the check as a fallback, it can
 read `unknown` (a known issue). When you review a flagged test, your name, the date and your note are added here too;
 a later check keeps them.
+
+## Repair and missing detail
+
+The critic lists every claim it could not find in your docs. A repair can only fix a claim the test **made up** — a
+behaviour, a rule, a number that contradicts the docs. It cannot fix a claim the docs simply never state: the exact text
+of an error message, a user name or password, a precondition such as "an account with 31 GB stored", the environment
+the test runs in. The repairer has nothing to write there but another guess, and the second round of checks would
+only repeat the first.
+
+So SPECTRA sorts the claims of each partial test:
+
+- **Only missing detail** (test data, preconditions, environment setup, exact UI text) → the test is **not
+  repaired**. It is written as `partial` with `partial_reason: needs-doc-detail` and flagged for your review. The
+  report lists these tests under "Needs doc detail" — add the detail to the docs and run the update flow.
+- **At least one invented claim** → the repair rewrites just the flagged claims, then the critic checks the test again.
+
+The rule is cautious: a claim that contradicts the docs, a wrong boundary value or an arithmetic error always counts as
+invented, and a partial without any listed claim is repaired as before.
+
+Change it with `generation.repair` ([Configuration](configuration#generation--test-case-generation-settings)): `auto`
+(the rule above, default), `ask` (you are asked once per batch before any repair; declined tests are written as
+`partial` with the reason `repair-declined`) or `off` (never repair; reason `repair-off`).
+
+## Speed
+
+The critic runs once per test, each time in a fresh context that reads the cited sections. The agents start the critics
+of a batch **in parallel** — up to `generation.critic_parallelism` at once (default 4) — and only then ingest all the
+verdicts in one call. What stays one after the other, on purpose: the analysis, the generation batches (each batch's
+tests get their ids and index entries from one writer), the single ingest of the verdicts, and the repair round, which
+needs the critic's findings first. The progress page shows what runs now, how long each step took and warns after
+3 minutes without news ([Skills and agents](skills-integration)).
 
 ## When the check fails
 

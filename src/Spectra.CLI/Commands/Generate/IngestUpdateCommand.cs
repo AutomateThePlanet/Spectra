@@ -460,7 +460,8 @@ public sealed class IngestUpdateCommand : Command
         }
 
         BaselineCommandIO.PrintWarnings(warnings);
-        EmitBatchResult(json, suite, outcomes, baselineSummary ?? new BaselineWriteSummary { Mode = mode }, warnings, dryRun);
+        EmitBatchResult(json, suite, outcomes, baselineSummary ?? new BaselineWriteSummary { Mode = mode }, warnings, dryRun, mode,
+            (await GenerationSettings.LoadAsync(currentDir, ct)).CriticParallelism);
 
         // Spec 089 (F5): a completed batch with a failed file exits 8, so a caller can't miss it without the JSON.
         return outcomes.Any(o => o.Outcome == StagedOutcome.Failed) ? ExitStagedFailures : ExitSuccess;
@@ -638,14 +639,27 @@ public sealed class IngestUpdateCommand : Command
 
     private static void EmitBatchResult(
         bool json, string suite, IReadOnlyList<StagedOutcome> outcomes, BaselineWriteSummary? baseline = null,
-        IReadOnlyList<string>? warnings = null, bool dryRun = false)
+        IReadOnlyList<string>? warnings = null, bool dryRun = false, RecordMode mode = RecordMode.Rebuild,
+        int? criticParallelism = null)
     {
         var written = outcomes.Count(o => o.Outcome == StagedOutcome.Written);
         var unchanged = outcomes.Count(o => o.Outcome == StagedOutcome.Unchanged);
         var unchangedPending = outcomes.Count(o => o.Outcome == StagedOutcome.UnchangedPending);
         if (!dryRun && (written > 0 || unchanged > 0))
         {
-            Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().UpdateIngested(suite, written, unchanged);
+            var tracker = Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory();
+            if (mode == RecordMode.KeepBaseline)
+            {
+                // A critic repair of a generation run: it stays on the generation page ("Repairing"), not a new update run.
+                tracker.RepairIngested(suite,
+                    outcomes.Where(o => o.Outcome == StagedOutcome.Written).Select(o => o.TestId).ToList(),
+                    outcomes.Where(o => o.Outcome == StagedOutcome.Unchanged).Select(o => o.TestId).ToList(),
+                    outcomes.Where(o => o.Outcome == StagedOutcome.Failed).Select(o => o.TestId).ToList());
+            }
+            else
+            {
+                tracker.UpdateIngested(suite, written, unchanged);
+            }
         }
 
         var skippedNoOriginal = outcomes.Count(o => o.ErrorCode == StagedOutcome.NoOriginal);
@@ -674,22 +688,29 @@ public sealed class IngestUpdateCommand : Command
 
         if (json)
         {
-            Console.Out.WriteLine(JsonSerializer.Serialize(new
+            var payload = new Dictionary<string, object?>
             {
-                command = "ingest-update",
-                mode = "batch",
-                suite,
-                dry_run = dryRun,
-                written,
-                unchanged,
-                unchanged_pending = unchangedPending,
-                skipped_no_original = skippedNoOriginal,
-                errors,
-                manual_verdict_kept = outcomes.Where(o => o.ManualVerdictKept).Select(o => o.TestId).ToList(),
-                results = outcomes.Select(o => o.ToJson()).ToList(),
-                baseline = (baseline ?? new BaselineWriteSummary()).ToJson(),
-                warnings = warnings ?? []
-            }));
+                ["command"] = "ingest-update",
+                ["mode"] = "batch",
+                ["suite"] = suite,
+                ["dry_run"] = dryRun,
+                ["written"] = written,
+                ["unchanged"] = unchanged,
+                ["unchanged_pending"] = unchangedPending,
+                ["skipped_no_original"] = skippedNoOriginal,
+                ["errors"] = errors,
+                ["manual_verdict_kept"] = outcomes.Where(o => o.ManualVerdictKept).Select(o => o.TestId).ToList(),
+                ["results"] = outcomes.Select(o => o.ToJson()).ToList(),
+                ["baseline"] = (baseline ?? new BaselineWriteSummary()).ToJson(),
+                ["warnings"] = warnings ?? [],
+            };
+            if (criticParallelism is { } parallelism)
+            {
+                // How many critics the repairer / updater may start at once (generation.critic_parallelism).
+                payload["critic_parallelism"] = parallelism;
+            }
+
+            Console.Out.WriteLine(JsonSerializer.Serialize(payload));
         }
     }
 }

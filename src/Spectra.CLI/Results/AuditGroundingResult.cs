@@ -44,6 +44,15 @@ public sealed class AuditGroundingEntry
     public string? File { get; init; }
 
     /// <summary>
+    /// <c>generation.repair</c>: for a partial verdict without a block, what a repair would do — <c>repair</c> (the test
+    /// invented behaviour), <c>needs-doc-detail</c> (its unsupported claims are test data, preconditions or exact UI text
+    /// the document doesn't state: action <c>ground</c>, no repair), <c>repair-off</c> or <c>ask</c> (ask the user first).
+    /// </summary>
+    [JsonPropertyName("repair")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Repair { get; init; }
+
+    /// <summary>
     /// Spec 097 (FR-007): true when the verdict fails the 090/091 freshness check (the ingest would refuse it as
     /// <c>VERDICT_STALE</c>); then <see cref="ActionNeeded"/> is <c>critic</c>. Omitted otherwise.
     /// </summary>

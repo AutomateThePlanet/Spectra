@@ -5,6 +5,7 @@ Analyzing
 Analyzed
 Generating
 Verifying
+Repairing
 Completed
 Generating tests
 4 / 10
@@ -15,6 +16,30 @@ TC-2 — partial
 Verifying Tests
 checkout
 Verifying tests with the critic: 2 verdict(s) in
+Live activity
+No progress for 3 min – check the Claude Code session
+last activity 0 s ago
+No step is recorded as running.
+Tests
+TC-1
+Pay by card
+grounded
+TC-2
+Pay by voucher
+partial
+TC-3
+Refund
+waiting
+TC-4
+Void
+waiting
+Elapsed per step
+Analysis
+0 s
+Generation (batch 1)
+0 s
+Run so far (wall clock)
+0 s
 12
 Behaviors Found
 2

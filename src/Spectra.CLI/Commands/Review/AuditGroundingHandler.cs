@@ -52,6 +52,7 @@ public sealed class AuditGroundingHandler
         }
 
         var verdictDir = Path.Combine(_currentDir, ".spectra", "verdicts");
+        var settings = await GenerationSettings.LoadAsync(_currentDir, ct);
 
         var parser = new TestCaseParser(captureLayout: false);
         var indexLookup = index.Tests
@@ -114,7 +115,11 @@ public sealed class AuditGroundingHandler
                 catch { /* skip grounding check on parse error */ }
             }
 
-            var actionNeeded = ActionFor(stale, groundingWritten, flaggedForReview, verdict);
+            // generation.repair: whether a repair can help this partial (claims it invented) or not (document detail).
+            var repairDisposition = !groundingWritten && string.Equals(verdict, "partial", StringComparison.OrdinalIgnoreCase)
+                ? RepairClassifier.DecideForVerdictJson(verdictJson, settings.Repair)?.Disposition
+                : null;
+            var actionNeeded = ActionFor(stale, groundingWritten, flaggedForReview, verdict, repairDisposition);
 
             entries.Add(WithReview(new AuditGroundingEntry
             {
@@ -125,7 +130,8 @@ public sealed class AuditGroundingHandler
                 FlaggedForReview = flaggedForReview,
                 ActionNeeded = actionNeeded,
                 File = filePath,
-                Stale = stale ? true : null
+                Stale = stale ? true : null,
+                Repair = repairDisposition
             }, block));
         }
 
@@ -210,7 +216,8 @@ public sealed class AuditGroundingHandler
     /// flagged, else nothing; no block → by the verdict: grounded needs only its block (<c>ground</c>), partial a repair,
     /// hallucinated the user's decision (<c>review</c>), anything unreadable the critic again.
     /// </summary>
-    internal static string ActionFor(bool stale, bool groundingWritten, bool flaggedForReview, string verdict)
+    internal static string ActionFor(
+        bool stale, bool groundingWritten, bool flaggedForReview, string verdict, string? repairDisposition = null)
     {
         if (stale)
         {
@@ -225,7 +232,8 @@ public sealed class AuditGroundingHandler
         return verdict.ToLowerInvariant() switch
         {
             "grounded" => "ground",
-            "partial" => "repair",
+            // generation.repair: a partial that no repair can help only needs its block (with its partial_reason).
+            "partial" => repairDisposition is RepairClassifier.NeedsDocDetail or RepairClassifier.RepairOff ? "ground" : "repair",
             "hallucinated" => "review",
             _ => "critic"
         };
@@ -253,6 +261,7 @@ public sealed class AuditGroundingHandler
             ActionNeeded = entry.ActionNeeded,
             File = entry.File,
             Stale = entry.Stale,
+            Repair = entry.Repair,
             ReviewedBy = g.ReviewedBy,
             ReviewedAt = g.ReviewedAt?.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ"),
             Note = g.ReviewedBy is null ? null : g.Note,

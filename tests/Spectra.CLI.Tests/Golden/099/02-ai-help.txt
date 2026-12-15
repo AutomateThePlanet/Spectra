@@ -40,6 +40,7 @@ Commands:
   relink-sources             Rewrite source_refs whose doc files were renamed in git history (path only; anchor kept)
   init-seam-progress         Start the rich progress page (.spectra-progress.html) for a seam run and open it
   finish-seam-progress       Complete the rich progress page for the current seam run (run summary; token usage only when passed)
+  progress-note              Record that a step started, finished or failed on the live progress page (no other effect)
 
 
 ## stderr

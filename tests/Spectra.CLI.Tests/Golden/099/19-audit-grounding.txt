@@ -20,7 +20,8 @@
       "grounding_written": false,
       "flagged_for_review": false,
       "action_needed": "repair",
-      "file": "test-cases/payments/TC-104.md"
+      "file": "test-cases/payments/TC-104.md",
+      "repair": "repair"
     },
     {
       "id": "TC-105",

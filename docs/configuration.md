@@ -146,6 +146,11 @@ No command ever fails because of `ai.critic` (a non-object block or a non-string
 | `coverage_threshold` | double | `0.6` | The analysis coverage threshold — a behaviour whose title is at least this similar to an existing test's title counts as already covered and is not generated. Optional (missing or `null` → 0.6); valid 0–1 (`CONFIG_INVALID` outside); outside (0, 1] the analysis warns (0 = every behaviour covered). |
 | `categories` | string[] | `["happy_path", "negative", "boundary", "integration"]` | Test case categories to generate |
 | `batch_size` | int | `8` | At most this many behaviors per generation batch in the analysis's generation plan. Optional; valid 1–50 (`CONFIG_INVALID` outside). |
+| `critic_parallelism` | int | `4` | How many `spectra-critic` subagents the generator and the repairer start **at once** for a batch. The critics only read; their verdicts are still ingested by one call, so nothing else changes. `1` brings back the one-at-a-time behaviour. Optional; valid 1–16 (`CONFIG_INVALID` outside). Read at run time — no `update-skills` needed. |
+| `repair` | string | `"auto"` | What happens to a **partial** test. `auto`: repair only the claims the test *invented* about behaviour; a partial whose unsupported claims are only test data, preconditions, environment or exact UI text the docs don't state is kept as partial with the reason `needs-doc-detail` (a repair cannot fix a gap in the docs). `ask`: ask once per batch before repairing. `off`: never repair; partial tests are written as partial (reason `repair-off`). Optional; `auto`, `ask` or `off` (`CONFIG_INVALID` otherwise). See [Grounding verification](grounding-verification#repair-and-missing-detail). |
+
+For a fast live demo set `"critic_parallelism": 8` (or the number of tests per batch) and `"repair": "off"`, and keep `batch_size` at 8 or below
+— see [Grounding verification](grounding-verification#speed).
 
 ## `analysis` — Behavior Analysis Categories
 

@@ -799,6 +799,9 @@ keeping its original `id`, following this schema:
 ```
 
 ### end
+### .spectra/seam-run.lock (0 bytes)
+
+### end
 ### .spectra/skills-manifest.json (801 bytes)
 {
   "version": "1.0",

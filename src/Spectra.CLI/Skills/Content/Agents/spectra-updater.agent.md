@@ -97,12 +97,13 @@ edit it, write a fresh `.spectra/updates/<suite>/updated-<id>.json` (when it suc
 removes the kept `failed-<id>.json`), and run the same `ingest-update <suite> --all` call. If it still
 fails, report it and continue — do not loop.
 
-**6. Verify with the critic** (Spec 101). Only with `verify: yes`; with `verify: no`, skip this step and add no verdict lines. For each id in your final `written` lines (never for `written (manual verdict kept)`, never for `unchanged`,
-`unchanged_pending` or `failed`), one at a time, start the
-`spectra-critic` subagent with the Agent tool, passing only `suite: <suite>` and `test: <id>` — no state of
-yours, no file path, no prompt text. Each call is a fresh critic: it compiles its own prompt and writes
-`.spectra/verdicts/critic-verdict-<id>.json`. Keep its final line (`<id> | <verdict> <score>` or
-`<id> | failed: <reason>`); never read the verdict file.
+**6. Verify with the critic** (Spec 101, 105). Only with `verify: yes`; with `verify: no`, skip this step and add no verdict lines. For each id in your final `written` lines (never for `written (manual verdict kept)`, never for `unchanged`,
+`unchanged_pending` or `failed`), in parallel, start the `spectra-critic` subagent with the Agent tool, passing only `suite: <suite>` and `test: <id>` — no state of
+yours, no file path, no prompt text. Critics only read, so start them **in parallel**: `critic_parallelism` (a number in the
+result of your last ingest call; 4 when it is absent) is how many at once. Take the ids in groups of at most that many; for
+each group send **one message with one Agent call per id**, wait for the whole group, then start the next. Each call is a
+fresh critic: it compiles its own prompt and writes `.spectra/verdicts/critic-verdict-<id>.json`. Keep each critic's final
+line (`<id> | <verdict> <score>` or `<id> | failed: <reason>`); never read a verdict file.
 - If you have no Agent tool, or your first Agent call fails before any critic ran (subagent nesting is turned
   off), skip the rest of this step and add one line `critic: not run` — the main session runs the critic.
 
@@ -111,11 +112,12 @@ Then one call (Bash):
 spectra ai ingest-verdict --suite <suite> --all --ids <id1>,<id2> --output-format json
 ```
 For each id with no entry in `results` (its critic failed, its verdict JSON is damaged, or the id is listed under
-`stale` or `not_found`): start the critic once more for it, then run the ingest once more for those ids.
+`stale` or `not_found`): start the critic once more for it (those retries too in one message), then run the ingest once more for those ids.
 
 Then add one verdict line per id:
 - `<id> | verdict <verdict> <score>` — from its `results` entry, when the critic's final line names the same verdict,
-  or the critic gave no final line (it counts as agreeing);
+  or the critic gave no final line (it counts as agreeing); for a `partial` verdict add the entry's `repair` value as a last
+  word (`repair`, `needs-doc-detail`, `repair-off` or `ask`): `<id> | verdict partial <score> needs-doc-detail`;
 - `<id> | critic-disagrees <verdict> (critic: <the critic's final line>)` — when the critic's line names a different
   verdict than `results`;
 - `<id> | unverified: <reason>` — still no `results` entry after the retry (the critic's `failed:` reason, `stale`,

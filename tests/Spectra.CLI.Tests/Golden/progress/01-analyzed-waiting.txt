@@ -5,10 +5,20 @@ Analyzing
 Analyzed
 Generating
 Verifying
+Repairing
 Completed
 Waiting for Your Approval
 checkout
 Waiting for your approval: 10 new test(s) recommended in 3 batch(es). Answer in your Claude Code session to continue.
+Live activity
+No progress for 3 min – check the Claude Code session
+last activity 0 s ago
+Waiting for your approval in the Claude Code session.
+Elapsed per step
+Analysis
+0 s
+Run so far (wall clock)
+0 s
 12
 Behaviors Found
 2
