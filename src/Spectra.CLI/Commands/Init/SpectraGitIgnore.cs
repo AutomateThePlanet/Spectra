@@ -18,6 +18,7 @@ public static class SpectraGitIgnore
     private const string Verdicts = ".spectra/verdicts/";
     private const string Dropped = ".spectra/dropped-tests.json";
     private const string Reviews = ".spectra/reviews/";
+    private const string SeamRun = ".spectra/seam-run.json";
 
     /// <summary>Spec 096 (FR-009): the prefix of an offered-marker line.</summary>
     public const string MarkerPrefix = "# spectra-offered:";
@@ -59,6 +60,8 @@ public static class SpectraGitIgnore
         Dropped,
         // Spec 103: reviews staged by `review-flagged --action feedback --fix` (scratch, consumed by ingest-grounding).
         Reviews,
+        // The rich progress page: a seam run's own state (the result file is shared with other commands).
+        SeamRun,
     ];
 
     /// <summary>
@@ -68,7 +71,7 @@ public static class SpectraGitIgnore
     /// </summary>
     public static IReadOnlyList<string> Pre090Offered { get; } =
         Patterns.Where(p => p is not Updates and not Repairs and not GenerationPlan and not Verdicts and not Dropped
-            and not Reviews).ToList();
+            and not Reviews and not SeamRun).ToList();
 
     /// <summary>Spec 096 (FR-009): every pattern named by a <c># spectra-offered:</c> line.</summary>
     public static IReadOnlyList<string> Marked(IEnumerable<string> lines) =>

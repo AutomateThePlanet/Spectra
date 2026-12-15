@@ -66,7 +66,7 @@ Generate test cases for checkout
 A progress page opens in your browser. After a minute or two the agent shows what it would test and how many tests
 it recommends, then asks "Shall I proceed?":
 
-{% include screenshot.html narrow=true file="progress-generate-waiting-approval" alt="SPECTRA progress page stopped at step 4, Review (waiting for approval)" %}
+{% include screenshot.html narrow=true file="progress-generate-waiting-approval" alt="SPECTRA progress page showing the analysis breakdown and the badge Waiting for Your Approval" %}
 
 Read the recommendation and say "yes". You can also change it first: "only the negative cases", "skip the
 security ones".

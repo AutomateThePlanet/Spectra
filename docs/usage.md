@@ -34,20 +34,20 @@ use the `spectra-generate` skill.
 
 ## What you'll see
 
-1. **A progress page opens in your browser.** It shows each step and updates while the agent works.
+1. **A progress page opens in your browser.** It shows what the run is doing and updates while the agent works: analyzing, the recommendation, generating batch by batch, and verifying each test.
 
-   {% include screenshot.html narrow=true file="progress-generate-analyzing" alt="SPECTRA progress page with step 2, Identify behaviors, active and steps 3 to 9 still to do" %}
+   {% include screenshot.html narrow=true file="progress-generate-analyzing" alt="SPECTRA progress page with the first step, Analyzing, active and the later steps still to do" %}
 
 2. **A recommendation, then a pause.** The agent lists the behaviours it found in your docs, how many tests it
    recommends, and which behaviours existing tests already cover. Then it asks "Shall I proceed?" and waits.
    Nothing is written until you answer.
 
-   {% include screenshot.html narrow=true file="progress-generate-waiting-approval" alt="SPECTRA progress page stopped at step 4, Review (waiting for approval)" %}
+   {% include screenshot.html narrow=true file="progress-generate-waiting-approval" alt="SPECTRA progress page with the analysis breakdown and the badge Waiting for Your Approval" %}
 
 3. **Writing and checking.** After your OK, the agent writes the tests. Then the *critic*, a separate AI check,
    compares every step and expected result with your docs.
 
-   {% include screenshot.html narrow=true file="progress-generate-critic" alt="SPECTRA progress page with steps 1 to 7 done and step 8, Critic, active" %}
+   {% include screenshot.html narrow=true file="progress-generate-critic" alt="SPECTRA progress page in the Verifying step: both progress bars full and the critic verdict counts" %}
 
 4. **A report.** For each test you get its ID, title and the critic's result:
    - **grounded**: everything in the test is backed by your docs. The test is kept.
@@ -55,7 +55,7 @@ use the `spectra-generate` skill.
      partial, it's **flagged** for you to review.
    - **hallucinated**: the test invents behaviour or contradicts your docs. It's deleted, and the reason is recorded.
 
-   {% include screenshot.html narrow=true file="progress-generate-complete" alt="SPECTRA progress page showing all nine steps done and the status Complete" caption="A real run: 5 tests for the Windows Calculator demo. Three were grounded at once; two were partial, repaired, and then grounded." %}
+   {% include screenshot.html narrow=true file="progress-generate-complete" alt="SPECTRA progress page showing every step done and the status Complete" caption="A run on a small example project: 5 tests were generated, 4 were kept (one of them repaired) and 1 was dropped as hallucinated." %}
 
 If the report lists flagged tests, see [Review flagged tests](review).
 
@@ -79,8 +79,9 @@ Commit the test files like any other source file.
 > "validate all test cases". If it reports duplicate IDs, run `spectra doctor ids --fix` and then
 > `spectra index --suite <suite>`.
 
-> The progress page reads `.spectra/progress.json`. If it stays on the first step, your browser blocked that file:
-> serve the `.spectra` folder over HTTP (for example `npx http-server .spectra`) and open `seam-progress.html` there.
+> The progress page (`.spectra-progress.html`) is refreshed by SPECTRA's own commands as the run advances, and it
+> works when opened straight from disk. It says "Waiting for Your Approval" while the agent waits for your answer. If a
+> repository was set up with an older version, run `spectra update-skills` to get the current skills.
 
 <details markdown="1">
 <summary>Under the hood</summary>

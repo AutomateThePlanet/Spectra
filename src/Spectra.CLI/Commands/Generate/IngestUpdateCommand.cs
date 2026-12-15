@@ -249,6 +249,11 @@ public sealed class IngestUpdateCommand : Command
         if (result is { IsSuccess: true, Unchanged: true })
         {
             // Spec 088 FR-015: reviewed, no edit needed — nothing written, the baseline rebuilt (kept with --keep-baseline).
+            if (!dryRun)
+            {
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().UpdateIngested(suite, 0, 1);
+            }
+
             BaselineCommandIO.PrintWarnings(warnings);
             var summary = baselineSummary ?? new BaselineWriteSummary { Mode = mode };
             if (json)
@@ -278,6 +283,11 @@ public sealed class IngestUpdateCommand : Command
         if (result.IsSuccess)
         {
             var id = result.PersistedTests.Count > 0 ? result.PersistedTests[0].Id : original.Id;
+            if (!dryRun)
+            {
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().UpdateIngested(suite, 1, 0);
+            }
+
             BaselineCommandIO.PrintWarnings(warnings);
             if (json)
             {
@@ -633,6 +643,11 @@ public sealed class IngestUpdateCommand : Command
         var written = outcomes.Count(o => o.Outcome == StagedOutcome.Written);
         var unchanged = outcomes.Count(o => o.Outcome == StagedOutcome.Unchanged);
         var unchangedPending = outcomes.Count(o => o.Outcome == StagedOutcome.UnchangedPending);
+        if (!dryRun && (written > 0 || unchanged > 0))
+        {
+            Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().UpdateIngested(suite, written, unchanged);
+        }
+
         var skippedNoOriginal = outcomes.Count(o => o.ErrorCode == StagedOutcome.NoOriginal);
         var errors = outcomes.Count(o => o.Outcome == StagedOutcome.Failed && o.ErrorCode != StagedOutcome.NoOriginal);
 

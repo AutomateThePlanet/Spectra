@@ -1,0 +1,68 @@
+SPECTRA — Test Generation
+SPECTRA
+Test Generation
+Analyzing
+Analyzed
+Generating
+Verifying
+Completed
+Generating tests
+4 / 10
+Batch 1 of 3
+Verifying tests
+2 / 10
+TC-2 — partial
+Verifying Tests
+checkout
+Verifying tests with the critic: 2 verdict(s) in
+12
+Behaviors Found
+2
+Already Covered
+10
+Recommended
+Category Breakdown
+happy_path
+5
+negative
+3
+boundary
+2
+Technique Breakdown
+Boundary Value Analysis
+2
+Equivalence Partitioning
+5
+Error Guessing
+3
+10
+Requested
+4
+Generated
+4
+Written
+1
+Grounded
+1
+Partial
+0
+Hallucinated
+Critic Verification
+✓
+TC-1
+Pay by card
+grounded
+○
+TC-2
+Pay by voucher
+partial
+Generated Files
+📄
+a.md
+📄
+b.md
+📄
+c.md
+📄
+d.md
+Auto-refreshing every 1.5 seconds

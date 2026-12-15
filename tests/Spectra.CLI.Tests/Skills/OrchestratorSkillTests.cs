@@ -36,21 +36,23 @@ public sealed class OrchestratorSkillTests
 
         Assert.True(contract >= 0 && contract < content.IndexOf("## Update test cases for a suite", StringComparison.Ordinal));
         var section = Normalised(Section(content, "## Context budget contract", "## Update test cases for a suite"));
-        foreach (var item in new[] { "docs", "compiled prompts", "test files", "staging", "verdict files", "Agent", "`update-ack`", "`.spectra/progress.json`" })
+        foreach (var item in new[] { "docs", "compiled prompts", "test files", "staging", "verdict files", "Agent", "`update-ack`" })
         {
             Assert.Contains(item, section);
         }
     }
 
     [Fact]
-    public void UpdateSkill_NonStop_NamesTheAgents_AndWritesOnlyProgress()
+    public void UpdateSkill_NonStop_NamesTheAgents_AndAllowsNoWriteForProgress()
     {
         var section = Normalised(Section(Update, "## NON-STOP CONTRACT", "## Update test cases for a suite"));
 
         Assert.Contains("`spectra-updater`", section);
         Assert.Contains("`spectra-repairer`", section);
         Assert.Contains("`spectra-critic`", section);
-        Assert.Contains("`Write` only to `.spectra/progress.json`", section);
+        // The seam commands feed the progress page now, so the old "Write only to progress.json" exception is gone.
+        Assert.DoesNotContain("progress.json", section);
+        Assert.DoesNotContain("`Write`", section);
         Assert.DoesNotContain("updated-<id>.json", section);
         Assert.DoesNotContain("repaired-<id>.json", section);
     }

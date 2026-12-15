@@ -66,6 +66,12 @@ public sealed class CompilePromptCommand : Command
 
             context.ExitCode = await RunAsync(suite, count, focus, fromDescription, descriptionContext,
                 outputFormat == OutputFormat.Json, context.GetCancellationToken());
+            if (context.ExitCode == ExitSuccess && !string.IsNullOrWhiteSpace(suite))
+            {
+                // The rich progress page: a single "batch" of generation (a described test, or a count-mode prompt).
+                var requested = string.IsNullOrWhiteSpace(fromDescription) ? count : 1;
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().BatchStarted(suite, 1, 1, requested, requested);
+            }
         });
     }
 

@@ -554,10 +554,10 @@ public class SkillsManifestTests : IDisposable
     [Fact]
     public void UpdateSkill_NonStop_AllowsWritesToTheStagingFiles()
     {
-        // Spec 092: the skill writes only progress; the staging files are the subagents' writes.
+        // Spec 092: the staging files are the subagents' writes; the skill writes nothing for progress (the CLI feeds the page).
         var contract = UpdateStep("## NON-STOP CONTRACT", "## Update test cases for a suite");
 
-        Assert.Contains("`.spectra/progress.json`", contract);
+        Assert.DoesNotContain("progress.json", contract);
         Assert.Contains("`Write` to `.spectra/updates/<suite>/updated-<id>.json`", Normalised(UpdaterAgent));
     }
 

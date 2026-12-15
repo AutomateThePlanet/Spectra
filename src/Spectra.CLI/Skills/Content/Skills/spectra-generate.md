@@ -34,16 +34,13 @@ The ONLY time you skip analysis is when the user describes a single concrete sce
 
 ## Context budget contract
 
-This session **never reads** docs, compiled prompts, test files, generated / staged JSON or verdict files. Its calls: `spectra` commands with small JSON output, writes to `.spectra/progress.json`, Agent calls to the subagents (`spectra-critic` only on the Step 8 fallback and in the from-description flow), and [reference.md](reference.md) outside Steps 7–9. Report every line a subagent returns, as returned. No shell improvisation (`ls`, `find`, `cat`): use `spectra ai audit-grounding` and `spectra config --raw`.
+This session **never reads** docs, compiled prompts, test files, generated / staged JSON or verdict files. Its calls: `spectra` commands with small JSON output, Agent calls to the subagents (`spectra-critic` only on the Step 8 fallback and in the from-description flow), and [reference.md](reference.md) outside Steps 7–9. Report every line a subagent returns, as returned. No shell improvisation (`ls`, `find`, `cat`): use `spectra ai audit-grounding` and `spectra config --raw`.
 
 ## Main generation flow (user names an area)
 
 **Focus**: the user's full intent (type + topic), or none. **Count**: a number the user stated, else `recommended`. NEVER fall back to "5".
 
-**Step 0** — run `spectra ai init-seam-progress`, then write `.spectra/progress.json`:
-```json
-{"phases":["Step 1 — Compile analysis","Step 2 — Identify behaviors","Step 3 — Ingest analysis","Step 4 — Review (waiting for approval)","Step 5 — Compile generation","Step 6 — Generate tests","Step 7 — Ingest","Step 8 — Critic","Step 9 — Report"],"active":0}
-```
+**Step 0** — run `spectra ai init-seam-progress --suite {suite}`. It opens the live progress page (`.spectra-progress.html`); the CLI commands below feed it, so write nothing else for progress.
 
 ### Steps 1–3 — Analysis (the `spectra-analyst` subagent)
 
@@ -52,7 +49,6 @@ Invoke the `spectra-analyst` subagent with the Agent tool, passing `suite: {suit
 - or `refused: <code>` / `refusal: …` lines (the pre-flight budget refusal): show them verbatim and offer a recovery path from [reference.md](reference.md) — re-running means invoking `spectra-analyst` again. Do NOT proceed;
 - a `stop: …` line → report it and stop.
 
-Update `.spectra/progress.json`: `{"active":3}`
 
 ### Step 4 — Present the recommendation and STOP
 
@@ -66,7 +62,6 @@ Shall I proceed?
 
 ## After user approves
 
-Update `.spectra/progress.json`: `{"active":4}`
 
 ### Steps 5–7 — Generation, one batch at a time (the `spectra-generator` subagent)
 
@@ -78,7 +73,7 @@ For each batch, one at a time — never in parallel (the id allocator and the in
 - or `failed <error_code>: <first error>` — report it and run the next batch; never generate a batch in this session (`PLAN_STALE` and `PROMPT_TOO_LARGE` are handled in Step 9);
 - a `stop: …` line → report it and stop.
 
-Report every line, as returned. Update `.spectra/progress.json`: `{"active":6}`
+Report every line, as returned.
 
 ---
 
@@ -102,7 +97,6 @@ Verification is **mandatory and explicit — never skipped**: the generator and 
 
 ### Step 8 — Critic routing + repair
 
-Update `.spectra/progress.json`: `{"active":7}`
 
 **8a — Route each created test by its verdict line** (the verdict the CLI classified, copied by the generator):
 1. **`verdict grounded` (gate `pass`):** add the id to the kept-grounded list (`kept-grounded` = its length). Only these tests get a grounding block. A test reported **unverified** (rows 4 and 5) is never in the list.
@@ -153,7 +147,6 @@ spectra ai ingest-grounding --suite {suite} --all --repaired --repair-attempts 1
 
 An interrupted run is resumed as reference.md describes (**Resume an interrupted run**).
 
-Update `.spectra/progress.json`: `{"active":8}`
 
 ### Step 9 — Report
 
@@ -167,17 +160,17 @@ Also every `baseline:` and `warning:` line. If {flagged} > 0: "Run `spectra ai r
 
 A warning that "the generation plan predates per-behaviour coverage", or batches that failed with `PLAN_STALE` / `PROMPT_TOO_LARGE`: name them and offer once to re-run the analysis. If the user accepts, invoke `spectra-analyst` again and go **back to Step 4**, naming the batches already run with their created test ids, and STOP for approval. Nothing is regenerated automatically.
 
-Write `.spectra/progress.json`: `{"active":9}` (terminal — seam-progress page renders Complete).
+Last, run `spectra ai finish-seam-progress` — it completes the progress page with the run summary (no token figures: pass `--tokens-in` / `--tokens-out` only if you know the real numbers).
 
 ---
 
 ## When the user wants to create a specific test case
 
 **Exactly 1 test case. Do NOT run analysis. Do NOT ask how many test cases to generate.**
-1. `spectra ai compile-prompt --suite {suite} --from-description "{description}" [--context "{context}"] --output-format json`
+1. `spectra ai init-seam-progress --suite {suite}`, then `spectra ai compile-prompt --suite {suite} --from-description "{description}" [--context "{context}"] --output-format json`
 2. Generate the one test IN-SESSION and write the one-element array to `.spectra/generated.json`.
 3. `spectra ai ingest-tests {suite} --from .spectra/generated.json --output-format json` (exit 5/6: the same bounded retry).
-4. Run the **Step 8** critic fallback on the persisted test — this session starts `spectra-critic` for it — then route it with 8a and write its grounding.
+4. Run the **Step 8** critic fallback on the persisted test — this session starts `spectra-critic` for it — then route it with 8a and write its grounding, then run `spectra ai finish-seam-progress`.
 5. Show the id, title, suite, linked criteria, grounding verdict and notes.
 
 ---

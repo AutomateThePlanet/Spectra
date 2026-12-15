@@ -65,6 +65,41 @@ internal static class CompileBatchPrompt
     public static async Task<int> RunAsync(
         string suite, string batchId, int? countOverride, string? focus, bool json, CancellationToken ct)
     {
+        var exit = await RunCoreAsync(suite, batchId, countOverride, focus, json, ct);
+        if (exit == 0)
+        {
+            await ReportProgressAsync(suite, batchId, countOverride, ct);
+        }
+
+        return exit;
+    }
+
+    /// <summary>The rich progress page: batch n of m is being generated. Best effort — never changes the command's result.</summary>
+    private static async Task ReportProgressAsync(string suite, string batchId, int? countOverride, CancellationToken ct)
+    {
+        try
+        {
+            var load = await GenerationPlanStore.LoadAsync(Directory.GetCurrentDirectory(), suite, ct);
+            var plan = load.Plan;
+            var batch = plan?.FindBatch(batchId.Trim());
+            if (plan is null || batch is null)
+            {
+                return;
+            }
+
+            var index = plan.Batches.ToList().FindIndex(b => b.BatchId == batch.BatchId) + 1;
+            Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().BatchStarted(
+                suite, Math.Max(1, index), plan.Batches.Count, plan.PlannedTotal, countOverride ?? batch.Count);
+        }
+        catch
+        {
+            // Progress reporting is best-effort.
+        }
+    }
+
+    private static async Task<int> RunCoreAsync(
+        string suite, string batchId, int? countOverride, string? focus, bool json, CancellationToken ct)
+    {
         var root = Directory.GetCurrentDirectory();
         var loaded = await ConfigLoader.LoadForReadAsync(root, ConfigSections.Source, ct);
         if (loaded.Error is not null)

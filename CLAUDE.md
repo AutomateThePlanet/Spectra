@@ -57,7 +57,7 @@ spectra update-skills
 spectra config [<key> [<value>]] | spectra config add-automation-dir|remove-automation-dir|list-automation-dirs <path>
 spectra prompts list|show|validate|reset [<template-id>] [--raw] [--all]
 
-# Generation seam (driven by the spectra-generate skill; there is no `ai generate` command)
+# Generation seam (spectra-generate skill; no `ai generate`; page: `ai init-seam-progress [--flow F --suite X]` … `ai finish-seam-progress`)
 spectra ai compile-analysis-prompt --suite X [--doc-suite D] [--focus "..."] [--include-archived]
 spectra ai ingest-analysis --suite X --from FILE
 spectra ai compile-prompt --suite X (--batch B1 | --count N | --from-description "..." [--context "..."])

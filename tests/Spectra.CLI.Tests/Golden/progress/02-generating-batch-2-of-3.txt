@@ -1,0 +1,52 @@
+SPECTRA — Test Generation
+SPECTRA
+Test Generation
+Analyzing
+Analyzed
+Generating
+Verifying
+Completed
+Generating tests
+4 / 10
+Batch 2 of 3
+Verifying tests
+0 / 10
+Generating Tests
+checkout
+Batch 2 of 3: generating 3 test(s)
+12
+Behaviors Found
+2
+Already Covered
+10
+Recommended
+Category Breakdown
+happy_path
+5
+negative
+3
+boundary
+2
+Technique Breakdown
+Boundary Value Analysis
+2
+Equivalence Partitioning
+5
+Error Guessing
+3
+10
+Requested
+4
+Generated
+4
+Written
+Generated Files
+📄
+a.md
+📄
+b.md
+📄
+c.md
+📄
+d.md
+Auto-refreshing every 1.5 seconds

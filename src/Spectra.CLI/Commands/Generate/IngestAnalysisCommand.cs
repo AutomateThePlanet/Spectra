@@ -7,6 +7,7 @@ using Spectra.CLI.Generation;
 using Spectra.CLI.Generation.Plan;
 using Spectra.CLI.Infrastructure;
 using Spectra.CLI.Options;
+using Spectra.CLI.Progress;
 using Spectra.Core.Config;
 using Spectra.Core.Models;
 using Spectra.Core.Models.Config;
@@ -136,6 +137,13 @@ public sealed class IngestAnalysisCommand : Command
                 CriteriaCommandIO.WriteFailure(json, CommandName, ErrorPlanWriteFailed,
                     $"Could not write {GenerationPlanStore.RelativePathFor(suite)}: {ex.Message}");
                 return ExitError;
+            }
+
+            // The rich progress page: the analysis block, then "waiting for approval".
+            if (!dryRun)
+            {
+                SeamRunTracker.ForCurrentDirectory().Analyzed(suite, result.TotalBehaviors, result.AlreadyCovered,
+                    result.RecommendedCount, result.Breakdown, result.TechniqueBreakdown, plan.PlannedTotal, plan.Batches.Count);
             }
 
             if (json)

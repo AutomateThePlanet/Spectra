@@ -1,0 +1,32 @@
+SPECTRA — Test Generation
+SPECTRA
+Test Generation
+Analyzing
+Analyzed
+Generating
+Verifying
+Completed
+Waiting for Your Approval
+checkout
+Waiting for your approval: 10 new test(s) recommended in 3 batch(es). Answer in your Claude Code session to continue.
+12
+Behaviors Found
+2
+Already Covered
+10
+Recommended
+Category Breakdown
+happy_path
+5
+negative
+3
+boundary
+2
+Technique Breakdown
+Boundary Value Analysis
+2
+Equivalence Partitioning
+5
+Error Guessing
+3
+Auto-refreshing every 1.5 seconds
