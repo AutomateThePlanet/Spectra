@@ -66,7 +66,8 @@ public sealed class GroundingWriteBackService
         CancellationToken ct = default,
         bool dryRun = false,
         bool? flaggedForReview = null,
-        PendingReview? pendingReview = null)
+        PendingReview? pendingReview = null,
+        string? partialReason = null)
     {
         if (!File.Exists(testFilePath))
             return new WriteBackResult { Outcome = WriteBackOutcome.TestNotFound, ErrorMessage = $"Test file not found: {testFilePath}" };
@@ -178,6 +179,8 @@ public sealed class GroundingWriteBackService
             RepairAttempts = repairAttempts,
             Repaired = repaired,
             CondensedFindings = nonGrounded,
+            // A partial test that was deliberately not repaired says why (generation.repair).
+            PartialReason = newVerdictIsPartial ? partialReason : null,
             // Spec 103 FR-003/FR-004: the review record and provenance are carried forward unchanged
             // at the single point where critic-derived metadata is constructed, so no caller can lose
             // them by omission.

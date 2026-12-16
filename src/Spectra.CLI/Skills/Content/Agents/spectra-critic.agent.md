@@ -26,6 +26,13 @@ documents in front of you. If you were not given a document, treat that claim as
 
 ## Procedure
 
+0. **Report the start** (one Bash call; it only feeds the live progress page, and several critics may run it at the same
+   time):
+
+   ```
+   spectra ai progress-note --step critic --test <id> --status started
+   ```
+
 1. **Compile the critic prompt deterministically** (no guessing, no hand-written prompt). You are
    given the **suite name and the test id** — let the command resolve the file from `_index.json`;
    do not build a path by hand:
@@ -109,6 +116,10 @@ documents in front of you. If you were not given a document, treat that claim as
    Exit codes: `0` = a verdict was classified (the gate is `drop` iff `hallucinated`, otherwise
    `pass`); `5` = empty response; `6` = missing/unparseable `verdict`/`score` (damage — fix your
    JSON and re-emit, do not omit a field).
+
+4. **Report the end** (one Bash call): `spectra ai progress-note --step critic --test <id> --status done --detail "<verdict> <score>"`
+   — or `--status failed --detail "<reason>"` when you have no verdict. The detail is only the verdict and score, never
+   findings.
 
 ## What you do NOT do
 

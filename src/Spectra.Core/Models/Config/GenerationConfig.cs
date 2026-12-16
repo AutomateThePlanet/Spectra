@@ -71,4 +71,45 @@ public sealed class GenerationConfig
 
     [JsonIgnore]
     public int EffectiveBatchSize => BatchSize ?? 8;
+
+    /// <summary>Default of <c>critic_parallelism</c>: critics started at once for a batch.</summary>
+    public const int DefaultCriticParallelism = 4;
+
+    /// <summary>Largest accepted <c>critic_parallelism</c>.</summary>
+    public const int MaxCriticParallelism = 16;
+
+    /// <summary>
+    /// How many <c>spectra-critic</c> subagents the generator and repairer start at once for a batch (critics only
+    /// read; every write still goes through <c>ingest-verdict</c>, one writer). Optional; missing or <c>null</c> means 4.
+    /// Must be 1–16; 1 restores the one-at-a-time behaviour.
+    /// </summary>
+    [JsonPropertyName("critic_parallelism")]
+    public int? CriticParallelism { get; init; }
+
+    [JsonIgnore]
+    public int EffectiveCriticParallelism => CriticParallelism ?? DefaultCriticParallelism;
+
+    /// <summary><c>repair</c>: repair only claims the test invented about behaviour (the default).</summary>
+    public const string RepairAuto = "auto";
+
+    /// <summary><c>repair</c>: ask the user before any repair.</summary>
+    public const string RepairAsk = "ask";
+
+    /// <summary><c>repair</c>: never repair; partial tests are written as partial.</summary>
+    public const string RepairOff = "off";
+
+    /// <summary>The accepted values of <c>repair</c>.</summary>
+    public static readonly IReadOnlyList<string> RepairModes = [RepairAuto, RepairAsk, RepairOff];
+
+    /// <summary>
+    /// What happens to a partial verdict: <c>auto</c> (default) repairs only claims the test invented about behaviour —
+    /// a partial whose unsupported claims are all test data, preconditions, environment or exact UI text the document
+    /// doesn't state is kept as partial with reason <c>needs-doc-detail</c> (a repair cannot fix a document gap);
+    /// <c>ask</c> asks the user once per batch; <c>off</c> never repairs. Optional; missing or <c>null</c> means auto.
+    /// </summary>
+    [JsonPropertyName("repair")]
+    public string? Repair { get; init; }
+
+    [JsonIgnore]
+    public string EffectiveRepair => string.IsNullOrWhiteSpace(Repair) ? RepairAuto : Repair.Trim().ToLowerInvariant();
 }

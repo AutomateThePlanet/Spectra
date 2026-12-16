@@ -57,6 +57,11 @@ public sealed class CompileCriticPromptCommand : Command
             var fullDocs = context.ParseResult.GetValueForOption(fullDocsOption);
             var outputFormat = context.ParseResult.GetValueForOption(GlobalOptions.OutputFormatOption);
             context.ExitCode = await RunAsync(suite, test, docs, fullDocs, outputFormat == OutputFormat.Json, context.GetCancellationToken());
+            if (context.ExitCode == 0 && !string.IsNullOrWhiteSpace(suite) && !string.IsNullOrWhiteSpace(test))
+            {
+                // The progress page: this test's critic (or re-critic, after a repair) has started.
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().CriticStarted(test);
+            }
         });
     }
 

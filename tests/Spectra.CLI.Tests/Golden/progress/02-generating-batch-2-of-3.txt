@@ -5,6 +5,7 @@ Analyzing
 Analyzed
 Generating
 Verifying
+Repairing
 Completed
 Generating tests
 4 / 10
@@ -14,6 +15,34 @@ Verifying tests
 Generating Tests
 checkout
 Batch 2 of 3: generating 3 test(s)
+Live activity
+No progress for 3 min – check the Claude Code session
+last activity 0 s ago
+Generation (batch 2)
+started 0 s ago
+3 test(s)
+Tests
+TC-1
+Pay by card
+waiting
+TC-2
+Pay by voucher
+waiting
+TC-3
+Refund
+waiting
+TC-4
+Void
+waiting
+Elapsed per step
+Analysis
+0 s
+Generation (batch 1)
+0 s
+Generation (batch 2)
+running 0 s
+Run so far (wall clock)
+0 s
 12
 Behaviors Found
 2

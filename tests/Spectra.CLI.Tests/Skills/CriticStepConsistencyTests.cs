@@ -74,7 +74,7 @@ public sealed class CriticStepConsistencyTests
                 Assert.True(prefix.Contains(verify, StringComparison.Ordinal), $"{file}: heading lacks '{verify}'");
             }
 
-            Assert.EndsWith("one at a time, start the ", prefix);
+            Assert.EndsWith("in parallel, start the ", prefix);
         }
     }
 }

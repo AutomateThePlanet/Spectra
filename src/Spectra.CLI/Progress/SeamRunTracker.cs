@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -23,7 +24,7 @@ public sealed record SeamTokens(int Calls, int TokensIn, int TokensOut, double E
 /// A private <c>seam</c> object marks a run started here; steps never touch a result file without it, and never
 /// reopen a finished run. Every method is best-effort: progress reporting must not fail a seam command.
 /// </summary>
-public sealed class SeamRunTracker
+public sealed partial class SeamRunTracker
 {
     public const string FlowGenerate = "generate";
     public const string FlowCriteria = "extract-criteria";
@@ -58,7 +59,7 @@ public sealed class SeamRunTracker
     /// <summary>Resets the result file for <paramref name="flow"/> and writes the page.</summary>
     public void Start(string flow, string? suite, string? message = null)
     {
-        Guard(() =>
+        Guard(() => WithLock(() =>
         {
             var root = new JsonObject
             {
@@ -103,8 +104,16 @@ public sealed class SeamRunTracker
                 ["started_at"] = Now(),
                 ["awaiting_approval"] = false,
             };
+            if (flow == FlowGenerate)
+            {
+                // The analysis is the first timed step: it starts with the run.
+                Activity(root)["last_activity_at"] = Now();
+                StartTiming(root, StepAnalysis, null, null, null, SourceCli, Now());
+            }
+
             Write(root);
-        });
+            return true;
+        }));
     }
 
     /// <summary>
@@ -155,6 +164,8 @@ public sealed class SeamRunTracker
 
         Mutate(root =>
         {
+            Activity(root)["last_activity_at"] = Now();
+            EndTiming(root, StepAnalysis, null, null, StatusDone, null, SourceCli, Now(), addWhenMissing: false);
             root["status"] = "analyzed";
             root["message"] = plannedTotal > 0
                 ? $"Waiting for your approval: {plannedTotal} new test(s) recommended in {totalBatches} batch(es). Answer in your Claude Code session to continue."
@@ -192,6 +203,8 @@ public sealed class SeamRunTracker
             seam["current_batch"] = batchIndex;
             var gen = Gen(root);
             gen["tests_requested"] = Int(seam, "planned_total");
+            Activity(root)["last_activity_at"] = Now();
+            StartTiming(root, StepGenerate, null, batchIndex, $"{count} test(s)", SourceCli, Now());
             root["status"] = "generating";
             root["message"] = $"Batch {batchIndex} of {Int(seam, "total_batches")}: generating {count} test(s)";
             SetProgress(root, "Generating");
@@ -211,6 +224,14 @@ public sealed class SeamRunTracker
             var gen = Gen(root);
             gen["tests_generated"] = Int(gen, "tests_generated") + tests.Count;
             gen["batches_completed"] = Int(gen, "batches_completed") + 1;
+            Activity(root)["last_activity_at"] = Now();
+            EndTiming(root, StepGenerate, null, Math.Max(1, Int(Seam(root), "current_batch")), StatusDone,
+                $"{tests.Count} test(s) written", SourceCli, Now(), addWhenMissing: true);
+            foreach (var written in tests)
+            {
+                UpsertActTest(root, written.Id, written.Title);
+            }
+
             var files = root["files_created"] as JsonArray ?? new JsonArray();
             foreach (var t in tests)
             {
@@ -258,9 +279,14 @@ public sealed class SeamRunTracker
                 {
                     entry["reason"] = v.Reason;
                 }
+
+                Activity(root)["last_activity_at"] = Now();
+                CloseCriticIfOpen(root, v.Id, $"{v.Verdict} {Math.Round(v.Score, 2).ToString(CultureInfo.InvariantCulture)}");
+                SetActTest(root, v.Id, v.Title, v.Verdict, v.Reason, null);
             }
 
-            root["status"] = "verifying";
+            // Once a repair has started, the re-critic is part of the "Repairing" step.
+            root["status"] = Seam(root)["repair_started"]?.GetValue<bool>() == true ? "repairing" : "verifying";
             var verification = Verification(root);
             var last = verdicts[^1];
             root["message"] = $"Verifying tests with the critic: {verification.Count} verdict(s) in";
@@ -288,9 +314,15 @@ public sealed class SeamRunTracker
                 {
                     entry["repaired"] = true;
                 }
+
+                Activity(root)["last_activity_at"] = Now();
+                var actTest = UpsertActTest(root, v.Id, v.Title);
+                actTest["status"] = "done";
+                actTest["verdict"] = v.Verdict;
+                SetOrRemove(actTest, "detail", repaired && v.Verdict == "grounded" ? "repaired to grounded" : $"grounding written ({v.Verdict})");
             }
 
-            root["status"] = "verifying";
+            root["status"] = Seam(root)["repair_started"]?.GetValue<bool>() == true ? "repairing" : "verifying";
             root["message"] = repaired
                 ? $"Repaired {written.Count} test(s) and re-verified them"
                 : $"Grounding written for {written.Count} test(s)";
@@ -307,6 +339,8 @@ public sealed class SeamRunTracker
         {
             var entry = Upsert(root, new SeamVerdict(id, title, "hallucinated", 0));
             entry["dropped"] = true;
+            Activity(root)["last_activity_at"] = Now();
+            SetActTest(root, id, title, "dropped", reason, null);
             if (entry["verdict"] is null)
             {
                 entry["verdict"] = "hallucinated";
@@ -448,7 +482,7 @@ public sealed class SeamRunTracker
             var duration = 0.0;
             if (DateTimeOffset.TryParse(SeamString(root, "started_at", seam), out var started))
             {
-                duration = Math.Round(Math.Max(0, (DateTimeOffset.UtcNow - started).TotalSeconds), 1);
+                duration = Math.Round(Math.Max(0, (Clock() - started).TotalSeconds), 1);
             }
 
             if (flow == FlowGenerate)
@@ -465,6 +499,12 @@ public sealed class SeamRunTracker
                     ["batches"] = Math.Max(Int(gen, "batches_completed"), 0),
                     ["duration_seconds"] = duration,
                 };
+                WriteTimingTotals(root);
+                if (root["timing_totals"] is JsonObject finalTotals)
+                {
+                    ((JsonObject)root["run_summary"]!)["step_timings"] = finalTotals.DeepClone();
+                }
+
                 root["message"] = message ?? $"Done: {Int(gen, "tests_written")} test(s) written"
                     + (Int(gen, "tests_rejected_by_critic") > 0 ? $", {Int(gen, "tests_rejected_by_critic")} dropped by the critic" : "");
             }
@@ -533,8 +573,6 @@ public sealed class SeamRunTracker
         FlowUpdate => "Test Update",
         _ => "Test Generation",
     };
-
-    private static string Now() => DateTimeOffset.UtcNow.ToString("o");
 
     private static void Guard(Action action)
     {
@@ -671,16 +709,21 @@ public sealed class SeamRunTracker
     {
         try
         {
-            var root = Load();
-            if (root is null || root["seam"] is not JsonObject || (!allowTerminal && IsTerminal(root)))
+            // Critics started in parallel each report through progress-note, in separate processes: one writer at a time
+            // reads, changes and rewrites the state.
+            return WithLock(() =>
             {
-                return false;
-            }
+                var root = Load();
+                if (root is null || root["seam"] is not JsonObject || (!allowTerminal && IsTerminal(root)))
+                {
+                    return false;
+                }
 
-            change(root);
-            root["timestamp"] = Now();
-            Write(root);
-            return true;
+                change(root);
+                root["timestamp"] = Now();
+                Write(root);
+                return true;
+            });
         }
         catch
         {
@@ -688,12 +731,68 @@ public sealed class SeamRunTracker
         }
     }
 
+    public string LockPath => Path.Combine(_root, ".spectra", "seam-run.lock");
+
+    private int _lockDepth;
+
+    /// <summary>
+    /// Runs <paramref name="body"/> holding the run's lock file (<c>.spectra/seam-run.lock</c>, exclusive, retried for up to
+    /// 5 s). Re-entrant within the process. Progress reporting is best effort: when the lock cannot be taken in time, the body
+    /// still runs — a late page is better than a lost step.
+    /// </summary>
+    private T WithLock<T>(Func<T> body)
+    {
+        if (_lockDepth > 0)
+        {
+            return body();
+        }
+
+        FileStream? held = null;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(LockPath)!);
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while (held is null)
+            {
+                try
+                {
+                    held = new FileStream(LockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    if (DateTime.UtcNow >= deadline)
+                    {
+                        break;
+                    }
+
+                    Thread.Sleep(Random.Shared.Next(10, 50));
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // No lock file possible (read-only folder): the write below fails the same way and is swallowed.
+        }
+
+        _lockDepth++;
+        try
+        {
+            return body();
+        }
+        finally
+        {
+            _lockDepth--;
+            held?.Dispose();
+        }
+    }
+
     private void Write(JsonObject root)
     {
+        WriteTimingTotals(root);
         var json = root.ToJsonString(Indented);
         Directory.CreateDirectory(Path.GetDirectoryName(StatePath)!);
         AtomicWrite(StatePath, json);
         AtomicWrite(ResultPath, json);
-        ProgressPageWriter.WriteProgressPage(PagePath, json, IsTerminal(root), TitleFor(Flow(root)));
+        ProgressPageWriter.WriteProgressPage(PagePath, json, IsTerminal(root), TitleFor(Flow(root)), Clock());
     }
 }

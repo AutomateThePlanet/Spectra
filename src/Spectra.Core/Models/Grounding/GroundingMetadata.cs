@@ -59,6 +59,13 @@ public sealed record GroundingMetadata
     /// </summary>
     public IReadOnlyList<CondensedFinding> CondensedFindings { get; init; } = [];
 
+    /// <summary>
+    /// Why a partial test was not repaired: <c>needs-doc-detail</c> (its unsupported claims are test data, preconditions,
+    /// environment or exact UI text the document doesn't state — a repair cannot supply them) or <c>repair-off</c> /
+    /// <c>repair-declined</c> (<c>generation.repair</c> or the user said no). Null when the test was or may still be repaired.
+    /// </summary>
+    public string? PartialReason { get; init; }
+
     // --- Provenance: round-tripped from frontmatter and carried forward by every write-back (Spec 103 FR-002) ---
 
     /// <summary>

@@ -19,6 +19,7 @@ public static class SpectraGitIgnore
     private const string Dropped = ".spectra/dropped-tests.json";
     private const string Reviews = ".spectra/reviews/";
     private const string SeamRun = ".spectra/seam-run.json";
+    private const string SeamRunLock = ".spectra/seam-run.lock";
 
     /// <summary>Spec 096 (FR-009): the prefix of an offered-marker line.</summary>
     public const string MarkerPrefix = "# spectra-offered:";
@@ -62,6 +63,8 @@ public static class SpectraGitIgnore
         Reviews,
         // The rich progress page: a seam run's own state (the result file is shared with other commands).
         SeamRun,
+        // The cross-process lock file that serialises writes to the seam run state (workspace-local, never committed).
+        SeamRunLock,
     ];
 
     /// <summary>
@@ -71,7 +74,7 @@ public static class SpectraGitIgnore
     /// </summary>
     public static IReadOnlyList<string> Pre090Offered { get; } =
         Patterns.Where(p => p is not Updates and not Repairs and not GenerationPlan and not Verdicts and not Dropped
-            and not Reviews and not SeamRun).ToList();
+            and not Reviews and not SeamRun and not SeamRunLock).ToList();
 
     /// <summary>Spec 096 (FR-009): every pattern named by a <c># spectra-offered:</c> line.</summary>
     public static IReadOnlyList<string> Marked(IEnumerable<string> lines) =>

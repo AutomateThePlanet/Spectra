@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Faster generation: the critics of a batch run in parallel.** The generator and the repairer used to start
+  `spectra-critic` one test at a time, each in a fresh context that re-read the documentation. They now start the critics
+  of a batch together — one message with one Agent call per test, in groups of at most `generation.critic_parallelism`
+  (new, default 4, valid 1–16; `1` is the old behaviour). The critics only read; the verdicts are still ingested by one
+  `ingest-verdict` call, and the analysis, the generation batches and every ingest stay single-writer. The cap reaches the
+  agents through the `ingest-tests` and `ingest-update` results (`critic_parallelism`), so changing it needs no
+  `update-skills`.
+- **A repair no longer runs where it cannot help.** The critic's unsupported claims are now sorted: a partial test whose
+  claims are only test data, preconditions, environment or exact UI text the document doesn't state is written as
+  `partial` with `partial_reason: needs-doc-detail` instead of going through a repair and a second round of critics —
+  a repair can't invent what the docs never say. Claims the test invented about behaviour (anything the critic marks
+  hallucinated, a contradiction, a wrong boundary or arithmetic) are repaired as before. New `generation.repair`:
+  `auto` (default, the rule above), `ask` (asks once per batch) or `off` (never repair; `repair-off`).
+  `ingest-verdict` reports `repair`, `invented_claims` and `doc_detail_claims` per partial verdict, `audit-grounding`
+  reports `repair` and gives a doc-detail partial the action `ground`, and `ingest-grounding --skip-repair` writes the
+  partials the user declined to repair (`repair-declined`). The generate report lists "Needs doc detail".
+- **Repair stays on the generation page.** The generate stepper has a "Repairing" step between Verifying and Completed;
+  `compile-repair-prompt` and `ingest-update --keep-baseline` of a generate run no longer switch the page to a
+  "Test Update" run with Classifying / Updating, and the re-critic after a repair belongs to the Repairing step.
+
+### Added
+
+- **Timings.** `.spectra-result.json` now carries `timings` — one entry per analysis, generation batch, critic, repair
+  and re-critic with `started_at`, `ended_at` and `seconds` — and `timing_totals` (count, total and longest per step,
+  wall clock); the final `run_summary` has `step_timings`. A step nobody reported as started has no `seconds` (not measured,
+  never guessed). The progress page shows the elapsed time of every step.
+- **Live activity on the progress page.** New `spectra ai progress-note --step analysis|generate|critic|repair|recritic
+  [--test ID] --status started|done|failed [--detail "…"]`: it only appends to `.spectra/seam-run.json` (under a lock, so
+  critics running in parallel can all call it) and re-renders the page; without a live run it changes nothing and still
+  succeeds. The analyst, generator, critic and repairer call it once at the start and once at the end of what they do.
+  The page lists what runs now with "started N s ago" (several when critics run in parallel), the status of every test
+  (waiting / verifying / grounded / partial (reason) / repairing / done), the last 10 events with times and "last activity N s
+  ago", and warns "No progress for 3 min – check the Claude Code session" when nothing was recorded for 3 minutes
+  (not while it waits for your approval). The page shows only what the CLI recorded.
+
 ## [2.8.0] - 2026-12-15 — The rich progress page is back, fixes found while upgrading the Calculator demo
 
 2.7.1 was prepared but never published; everything in it ships here.

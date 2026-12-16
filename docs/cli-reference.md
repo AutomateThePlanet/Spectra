@@ -1020,6 +1020,27 @@ spectra ai init-seam-progress --no-open          # CI / headless: write it only
 spectra ai finish-seam-progress                  # complete the run (--failed marks it failed)
 ```
 
+### `spectra ai progress-note`
+
+The agents call it to tell the progress page what they are doing: once when a step starts and once when it ends. It only
+appends an event to `.spectra/seam-run.json` and redraws `.spectra-progress.html` (safe to call from several agents at
+once); it never changes tests, verdicts or the index, and always exits 0.
+
+```bash
+spectra ai progress-note --step critic --test TC-101 --status started
+spectra ai progress-note --step critic --test TC-101 --status done --detail "partial 0.62 needs-doc-detail"
+```
+
+| Option | Meaning |
+|--------|---------|
+| `--step` | `analysis`, `generate`, `critic`, `repair` or `recritic` |
+| `--test` | the test id (omit for `analysis` and `generate`) |
+| `--status` | `started`, `done` or `failed` |
+| `--detail` | a short text shown in the event list (at most 200 characters) |
+
+The page shows the current actions with how long ago each started, a status per test, the last 10 events and, after 3
+minutes without any change, the warning "No progress for 3 min – check the Claude Code session".
+
 ### Generation (in-session via the `spectra-generate` skill)
 
 Test generation is **skill-driven**, not a direct CLI command; ask Claude Code (e.g. *"generate test

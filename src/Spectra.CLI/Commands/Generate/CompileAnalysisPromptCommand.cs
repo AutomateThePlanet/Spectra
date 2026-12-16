@@ -50,6 +50,12 @@ public sealed class CompileAnalysisPromptCommand : Command
             context.ExitCode = await RunAsync(
                 suite, docSuite, focus, includeArchived,
                 outputFormat == OutputFormat.Json, context.GetCancellationToken());
+            if (context.ExitCode == 0)
+            {
+                // The progress page: the analysis (re)started — a no-op when it is already timed.
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().Auto(
+                    Spectra.CLI.Progress.SeamRunTracker.StepAnalysis, null, Spectra.CLI.Progress.SeamRunTracker.StatusStarted);
+            }
         });
     }
 

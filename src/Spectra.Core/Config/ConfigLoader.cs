@@ -373,6 +373,19 @@ public sealed class ConfigLoader
                 "generation.batch_size must be an integer from 1 to 50", filePath));
         }
 
+        if (config.Generation is { CriticParallelism: < 1 or > GenerationConfig.MaxCriticParallelism })
+        {
+            errors.Add(new ParseError("INVALID_GENERATION_CRITIC_PARALLELISM",
+                $"generation.critic_parallelism must be an integer from 1 to {GenerationConfig.MaxCriticParallelism}", filePath));
+        }
+
+        if (config.Generation is { Repair: { } repairMode }
+            && !GenerationConfig.RepairModes.Contains(repairMode.Trim().ToLowerInvariant()))
+        {
+            errors.Add(new ParseError("INVALID_GENERATION_REPAIR",
+                "generation.repair must be one of: auto, ask, off", filePath));
+        }
+
         // Spec 098 (F9, FR-019): the optional coverage threshold (a missing or null key means 0.6).
         if (config.Generation is { CoverageThreshold: < 0 or > 1 })
         {

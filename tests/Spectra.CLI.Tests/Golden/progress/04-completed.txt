@@ -5,10 +5,33 @@ Analyzing
 Analyzed
 Generating
 Verifying
+Repairing
 Completed
 Complete
 checkout
 Done: 2 test(s) written, 1 dropped by the critic
+Live activity
+No progress for 3 min – check the Claude Code session
+last activity 0 s ago
+The run has finished.
+Tests
+TC-1
+Pay by card
+grounded
+TC-2
+Pay by voucher
+done
+repaired to grounded
+TC-3
+Void
+dropped (hallucinated)
+Elapsed per step
+Analysis
+0 s
+Generation (batch 1)
+0 s
+Run so far (wall clock)
+0 s
 12
 Behaviors Found
 2

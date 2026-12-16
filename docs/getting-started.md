@@ -64,7 +64,9 @@ Generate test cases for checkout
 ```
 
 A progress page opens in your browser. After a minute or two the agent shows what it would test and how many tests
-it recommends, then asks "Shall I proceed?":
+it recommends, then asks "Shall I proceed?". Once you say yes, the page lists what runs right now ("started 45 s ago"),
+the state of every test and how long each step took; if nothing has happened for 3 minutes it tells you to look at
+your Claude Code session:
 
 {% include screenshot.html narrow=true file="progress-generate-waiting-approval" alt="SPECTRA progress page showing the analysis breakdown and the badge Waiting for Your Approval" %}
 
@@ -72,6 +74,11 @@ Read the recommendation and say "yes". You can also change it first: "only the n
 security ones".
 
 ## 5. Check the result
+
+How long it takes depends on the number of tests: the agent checks every test against your docs, in groups of four at
+a time (`generation.critic_parallelism`). Five tests from a 15 KB document take a few minutes; a run that repairs
+nothing is faster still. For a live demo, set `generation.repair` to `off` and raise `generation.critic_parallelism`
+([Configuration](configuration#generation--test-case-generation-settings)).
 
 The agent writes the tests and checks each one against your docs. Its report lists every test with one of these
 results:

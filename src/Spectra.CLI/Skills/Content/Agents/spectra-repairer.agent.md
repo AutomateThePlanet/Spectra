@@ -19,7 +19,7 @@ update skill passes the user's re-verify answer; without `verify: no` you always
 ## Rules
 
 - **Never ask the user** anything — the main session asks.
-- **Never start a subagent** other than `spectra-critic`, once per repaired test (step 5); never write
+- **Never start a subagent** other than `spectra-critic`, once per repaired test (step 5, up to `critic_parallelism` at once); never write
   grounding.
 - **Never edit a test's `.md` file** — every change goes through a staging file and `ingest-update`.
 - **NON-STOP contract:** every step is a single `Bash(spectra *)` call, an Agent call to `spectra-critic`, a
@@ -30,6 +30,11 @@ update skill passes the user's re-verify answer; without `verify: no` you always
   missing>` line instead of working around it.
 
 ## Procedure
+
+**0. Report each repair** (one Bash call per id, before you compile its prompt; it only feeds the live progress page):
+`spectra ai progress-note --step repair --test <id> --status started --detail "<the claim being fixed>"` — a short text, the first claim the
+critic flagged. When the ingest of step 3 (and any retry) is done, one call per id: `--status done` for a `written` / `unchanged` id,
+`--status failed --detail "<error_code>"` for a `failed` one.
 
 **1. For each id**, compile its repair prompt with the Bash tool:
 ```
@@ -57,11 +62,12 @@ touch only what the critic flagged; `MALFORMED_JSON` / `SCHEMA_INVALID`: fix the
 `.spectra/repairs/<suite>/repaired-<id>.json` and run the same call again — **at most twice**. These
 retries are part of the same repair attempt.
 
-**5. Verify with the critic** (Spec 101, 102). Skip it with `verify: no` (add no verdict lines). Your `unchanged` ids (the test didn't change, so its verdict still stands) get no critic run, but go to the ingest call below with the `written` ids, and each gets a verdict line from its `results` entry. For each id in your final `written` lines (the repairs that landed, leftovers included), one at a time, start the
-`spectra-critic` subagent with the Agent tool, passing only `suite: <suite>` and `test: <id>` — no state of
-yours, no file path, no prompt text. Each call is a fresh critic: it compiles its own prompt and writes
-`.spectra/verdicts/critic-verdict-<id>.json`. Keep its final line (`<id> | <verdict> <score>` or
-`<id> | failed: <reason>`); never read the verdict file.
+**5. Verify with the critic** (Spec 101, 102, 105). Skip it with `verify: no` (add no verdict lines). Your `unchanged` ids (the test didn't change, so its verdict still stands) get no critic run, but go to the ingest call below with the `written` ids, and each gets a verdict line from its `results` entry. For each id in your final `written` lines (the repairs that landed, leftovers included), in parallel, start the `spectra-critic` subagent with the Agent tool, passing only `suite: <suite>` and `test: <id>` — no state of
+yours, no file path, no prompt text. Critics only read, so start them **in parallel**: `critic_parallelism` (a number in the
+result of your last ingest call; 4 when it is absent) is how many at once. Take the ids in groups of at most that many; for
+each group send **one message with one Agent call per id**, wait for the whole group, then start the next. Each call is a
+fresh critic: it compiles its own prompt and writes `.spectra/verdicts/critic-verdict-<id>.json`. Keep each critic's final
+line (`<id> | <verdict> <score>` or `<id> | failed: <reason>`); never read a verdict file.
 - If you have no Agent tool, or your first Agent call fails before any critic ran (subagent nesting is turned
   off), skip the rest of this step and add one line `critic: not run` — the main session runs the critic.
 
@@ -70,11 +76,12 @@ Then one call (Bash):
 spectra ai ingest-verdict --suite <suite> --all --ids <id1>,<id2> --output-format json
 ```
 For each id with no entry in `results` (its critic failed, its verdict JSON is damaged, or the id is listed under
-`stale` or `not_found`): start the critic once more for it, then run the ingest once more for those ids.
+`stale` or `not_found`): start the critic once more for it (those retries too in one message), then run the ingest once more for those ids.
 
 Then add one verdict line per id:
 - `<id> | verdict <verdict> <score>` — from its `results` entry, when the critic's final line names the same verdict,
-  or the critic gave no final line (it counts as agreeing);
+  or the critic gave no final line (it counts as agreeing); for a `partial` verdict add the entry's `repair` value as a last
+  word (`repair`, `needs-doc-detail`, `repair-off` or `ask`): `<id> | verdict partial <score> needs-doc-detail`;
 - `<id> | critic-disagrees <verdict> (critic: <the critic's final line>)` — when the critic's line names a different
   verdict than `results`;
 - `<id> | unverified: <reason>` — still no `results` entry after the retry (the critic's `failed:` reason, `stale`,

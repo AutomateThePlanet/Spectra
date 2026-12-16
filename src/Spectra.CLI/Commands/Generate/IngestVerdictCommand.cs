@@ -190,6 +190,8 @@ public sealed class IngestVerdictCommand : Command
         var stale = new List<string>();
         var results = new List<VerdictResult>();
         var parser = new TestCaseParser(captureLayout: false);
+        var settings = await GenerationSettings.LoadAsync(currentDir, ct);
+        var reasons = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
         var verdictFiles = Directory.GetFiles(verdictDir, "critic-verdict-*.json").OrderBy(f => f);
         foreach (var vf in verdictFiles)
@@ -235,9 +237,17 @@ public sealed class IngestVerdictCommand : Command
                     errors++; continue;
             }
 
+            // generation.repair: a partial verdict says whether a repair can help (claims the test invented) or not
+            // (test data / preconditions / exact UI text the document doesn't state).
+            RepairDecision? decision = result.Result.Verdict == VerificationVerdict.Partial
+                ? RepairClassifier.Decide(result.Result.Findings, settings.Repair)
+                : null;
+            reasons[testId] = decision?.PartialReason;
+
             // Spec 093 (FR-016): the verdict the CLI classified, per test — the skills route by it.
             results.Add(new VerdictResult(
-                testId, result.Result.Verdict.ToString().ToLowerInvariant(), result.Result.Score, result.Drops ? "drop" : "pass"));
+                testId, result.Result.Verdict.ToString().ToLowerInvariant(), result.Result.Score, result.Drops ? "drop" : "pass",
+                decision?.Disposition, decision?.Invented.Count, decision?.DocDetail.Count));
         }
 
         if (!dryRun)
@@ -245,7 +255,8 @@ public sealed class IngestVerdictCommand : Command
             // The rich progress page: the verification bar and the per-test verdict list.
             Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().Verdicts(results
                 .Select(v => new Spectra.CLI.Progress.SeamVerdict(
-                    v.Id, indexLookup.TryGetValue(v.Id, out var e) ? e.Title : v.Id, v.Verdict, v.Score))
+                    v.Id, indexLookup.TryGetValue(v.Id, out var e) ? e.Title : v.Id, v.Verdict, v.Score,
+                    reasons.GetValueOrDefault(v.Id)))
                 .ToList());
         }
 
@@ -258,7 +269,10 @@ public sealed class IngestVerdictCommand : Command
         [property: JsonPropertyName("id")] string Id,
         [property: JsonPropertyName("verdict")] string Verdict,
         [property: JsonPropertyName("score")] double Score,
-        [property: JsonPropertyName("gate")] string Gate);
+        [property: JsonPropertyName("gate")] string Gate,
+        [property: JsonPropertyName("repair"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Repair = null,
+        [property: JsonPropertyName("invented_claims"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? InventedClaims = null,
+        [property: JsonPropertyName("doc_detail_claims"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? DocDetailClaims = null);
 
     private static void EmitBatchResult(bool json, bool dryRun, string suite,
         int grounded, int partial, int hallucinated, int errors, IReadOnlyList<string> stale,
@@ -290,7 +304,8 @@ public sealed class IngestVerdictCommand : Command
             (stale.Count > 0 ? $" skipped_stale={stale.Count} ({string.Join(", ", stale)})" : ""));
         foreach (var r in results)
         {
-            human.WriteLine(FormattableString.Invariant($"{r.Id}: {r.Verdict} {r.Score:0.##} ({r.Gate})"));
+            human.WriteLine(FormattableString.Invariant($"{r.Id}: {r.Verdict} {r.Score:0.##} ({r.Gate})")
+                + (r.Repair is null ? "" : $" repair={r.Repair}"));
         }
 
         foreach (var id in notFound)

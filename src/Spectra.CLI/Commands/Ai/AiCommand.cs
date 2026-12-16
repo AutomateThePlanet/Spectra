@@ -63,6 +63,7 @@ public sealed class AiCommand : Command
         // Throwaway seam-skill progress poller (superseded when execution console generalises).
         AddCommand(new InitSeamProgressCommand());
         AddCommand(new FinishSeamProgressCommand());
+        AddCommand(new ProgressNoteCommand());
     }
 
     /// <summary>

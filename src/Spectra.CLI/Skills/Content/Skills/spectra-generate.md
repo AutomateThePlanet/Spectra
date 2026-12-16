@@ -26,8 +26,7 @@ There is **no** `spectra ai generate` command anymore. Do not look for one.
 ## MANDATORY: Analyze first, every time
 
 If the user asks you to **generate, create, add, write, or build test cases for an area, feature, module, suite, page, or topic**, you **MUST** start with the analysis step, present the recommendation, and **STOP and wait for the user to approve** before generating anything.
-- Do NOT generate tests before running the analysis step and getting approval.
-- Do NOT invent a `--count` value. There is no default — the analysis step recommends a number.
+- Do NOT generate before the analysis is approved, and do NOT invent a `--count` — the analysis recommends one.
 - Do NOT ask the user how many test cases they want — the analyze step will recommend a number.
 
 The ONLY time you skip analysis is when the user describes a single concrete scenario (see "When the user wants to create a specific test case").
@@ -73,8 +72,6 @@ For each batch, one at a time — never in parallel (the id allocator and the in
 - or `failed <error_code>: <first error>` — report it and run the next batch; never generate a batch in this session (`PLAN_STALE` and `PROMPT_TOO_LARGE` are handled in Step 9);
 - a `stop: …` line → report it and stop.
 
-Report every line, as returned.
-
 ---
 
 ## NON-STOP CONTRACT — Steps 7–9
@@ -100,7 +97,7 @@ Verification is **mandatory and explicit — never skipped**: the generator and 
 
 **8a — Route each created test by its verdict line** (the verdict the CLI classified, copied by the generator):
 1. **`verdict grounded` (gate `pass`):** add the id to the kept-grounded list (`kept-grounded` = its length). Only these tests get a grounding block. A test reported **unverified** (rows 4 and 5) is never in the list.
-2. **`verdict partial`:** note the id for the repair in 8b.
+2. **`verdict partial <score> <repair>`:** `needs-doc-detail` / `repair-off` → none: kept list (as `partial`) + Step 9 needs-doc-detail list; `repair`/none → 8b; `ask` → ask once first (no → `ingest-grounding --suite {suite} --all --skip-repair --ids <declined>`).
 3. **`verdict hallucinated` (gate `drop`)** — only when the critic's line agrees or there is no line:
    ```
    spectra ai record-drop --suite {suite} --test {id} \
@@ -111,13 +108,13 @@ Verification is **mandatory and explicit — never skipped**: the generator and 
 4. **`unverified: <reason>`:** kept as **unverified** — no grounding block, never regenerated or deleted; listed in Step 9 under "Unverified (critic could not judge)".
 5. **`critic-disagrees`** → kept as **unverified** and reported with both verdicts — never dropped.
 
-**Fallback.** For each created id of a batch that returned `critic: not run`, or with no verdict line: invoke the `spectra-critic` subagent with the Agent tool — suite + test id only (it runs `compile-critic-prompt`), **never a hand-built file path**; compare its final line, never read the verdict file. Then `spectra ai ingest-verdict --suite {suite} --all --ids <those ids> --output-format json` and route by `results` with rows 1–3; no entry → the critic once more and the ingest again, then row 4; the critic's line names another verdict → row 5.
+**Fallback.** For each created id of a batch that returned `critic: not run`, or with no verdict line: invoke the `spectra-critic` subagent with the Agent tool — suite + test id only (it runs `compile-critic-prompt`), **never a hand-built file path**; compare its final line, never read the verdict file. Start them **in parallel** as the generator does (groups of `generation.critic_parallelism`, one message per group); only the ingest below writes. Then `spectra ai ingest-verdict --suite {suite} --all --ids <those ids> --output-format json` and route by `results` with rows 1–3; no entry → the critic once more and the ingest again, then row 4; the critic's line names another verdict → row 5.
 
 **After routing — batch grounding-ingest for the kept-grounded tests (one call, no loop; Spec 097):**
 ```
 spectra ai ingest-grounding --suite {suite} --all --ids {kept-grounded ids} --output-format json
 ```
-Skip this call when no test was kept as grounded (and skip the check below). `skipped_hallucinated` is not a failure: report the ids and continue.
+`kept-grounded` includes the `needs-doc-detail` ids (written as `partial`). Skip this call when no test was kept as grounded (and skip the check below). `skipped_hallucinated` is not a failure: report the ids and continue.
 
 **After batch grounding-ingest — check the result before proceeding to 8b (MANDATORY):**
 
@@ -152,6 +149,7 @@ An interrupted run is resumed as reference.md describes (**Resume an interrupted
 
 Report every created test by id and title with its outcome:
 - Kept grounded; Repaired to grounded; Flagged partial (incl. failed repairs); Dropped hallucinated — counts, ids, titles;
+- **Needs doc detail (not repaired):** id, title, the detail the docs lack — add it to the docs and run the update flow;
 - Failed batches with their code; batches "not generated (count 0 after splitting your total)";
 - **Already covered — not generated:** each `covered:` line;
 - **Unverified (critic could not judge):** id, title, reason, and the next step — run this skill's critic fallback (Step 8) for these ids, or `spectra ai audit-grounding --suite {suite}` (shows `none` / `critic`).

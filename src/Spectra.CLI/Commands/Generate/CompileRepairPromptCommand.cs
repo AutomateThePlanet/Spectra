@@ -52,6 +52,11 @@ public sealed class CompileRepairPromptCommand : Command
             var feedback = context.ParseResult.GetValueForOption(feedbackOption);
             var feedbackFromReview = context.ParseResult.GetValueForOption(feedbackFromReviewFlag);
             context.ExitCode = await RunAsync(suite, testId, from, feedback, feedbackFromReview, context.GetCancellationToken());
+            if (context.ExitCode == 0 && !string.IsNullOrWhiteSpace(suite) && !string.IsNullOrWhiteSpace(testId))
+            {
+                // The progress page: the "Repairing" step of the generation run.
+                Spectra.CLI.Progress.SeamRunTracker.ForCurrentDirectory().RepairStarted(suite, [testId]);
+            }
         });
     }
 

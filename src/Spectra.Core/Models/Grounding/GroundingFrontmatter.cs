@@ -39,6 +39,9 @@ public sealed class GroundingFrontmatter
     [YamlMember(Alias = "condensed_findings")]
     public List<CondensedFindingFrontmatter> CondensedFindings { get; set; } = [];
 
+    [YamlMember(Alias = "partial_reason")]
+    public string? PartialReason { get; set; }
+
     [YamlMember(Alias = "source")]
     public string? Source { get; set; }
 
@@ -89,6 +92,7 @@ public sealed class GroundingFrontmatter
                 RepairAttempts = RepairAttempts,
                 Repaired = Repaired,
                 CondensedFindings = MapFindings(),
+                PartialReason = PartialReason,
                 Source = Source,
                 CreatedBy = CreatedBy,
                 Note = Note
@@ -113,6 +117,7 @@ public sealed class GroundingFrontmatter
             RepairAttempts = RepairAttempts,
             Repaired = Repaired,
             CondensedFindings = MapFindings(),
+            PartialReason = PartialReason,
             Source = Source,
             CreatedBy = CreatedBy,
             Note = Note,
