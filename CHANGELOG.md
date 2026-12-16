@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.9.0] - 2026-12-16 — Faster generation: parallel critics, no useless repair, live activity page
 
 ### Changed
 
@@ -43,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (waiting / verifying / grounded / partial (reason) / repairing / done), the last 10 events with times and "last activity N s
   ago", and warns "No progress for 3 min – check the Claude Code session" when nothing was recorded for 3 minutes
   (not while it waits for your approval). The page shows only what the CLI recorded.
+- **`.spectra/seam-run.lock` is gitignored.** The lock that serialises writes to the seam run state is now in the
+  patterns `spectra init` and `spectra update-skills` offer (offered once, never re-added after you remove it) and in
+  SPECTRA's own `.gitignore`.
 
 ## [2.8.0] - 2026-12-15 — The rich progress page is back, fixes found while upgrading the Calculator demo
 
