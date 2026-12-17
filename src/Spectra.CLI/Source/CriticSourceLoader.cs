@@ -21,16 +21,23 @@ namespace Spectra.CLI.Source;
 /// </summary>
 public static class CriticSourceLoader
 {
-    /// <param name="note">Receives a line for each ambiguous anchor (the first matching heading is used).</param>
+    /// <param name="sourceDirs">Spec 106: the documentation roots in order (<c>DocRootSet.FullPaths</c>).</param>
+    /// <param name="note">Receives a line for each ambiguous anchor (the first matching heading is used) and, Spec 106,
+    /// for each bare ref that several roots could satisfy.</param>
     public static async Task<IReadOnlyList<SourceDocument>> LoadAsync(
         IReadOnlyList<string> sourceRefs,
         string repoRoot,
-        string sourceDir,
+        IReadOnlyList<string> sourceDirs,
         Action<string>? note,
         CancellationToken ct)
     {
-        var resolver = new SourceRefResolver(repoRoot, sourceDir);
+        var resolver = new SourceRefResolver(repoRoot, sourceDirs);
         var resolution = resolver.Resolve(sourceRefs);
+        foreach (var ambiguity in resolution.Ambiguities)
+        {
+            note?.Invoke(ambiguity.Note(resolver.RepoRoot));
+        }
+
         if (resolution.Missing.FirstOrDefault(m => m.Reason != MissingReason.Empty) is { } missing)
         {
             throw new FileNotFoundException(SourceRefDocumentLoader.MissingMessage(missing), missing.Ref);

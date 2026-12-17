@@ -48,6 +48,14 @@ public sealed class DocsIndexResult : CommandResult
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public MigrationRecord? Migration { get; init; }
 
+    /// <summary>
+    /// Spec 106: suite-resolution warnings and notes (invalid frontmatter suites, missing or duplicate documentation
+    /// folders, suite clash / merge / kept-prefix notes). Absent when there are none, so a clean run's JSON is unchanged.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Warnings { get; init; }
+
     // ── Pre-existing criteria fields ──
 
     [JsonPropertyName("criteria_extracted")]

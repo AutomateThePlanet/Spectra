@@ -4,6 +4,7 @@ using Spectra.CLI.Infrastructure;
 using Spectra.Core.Config;
 using Spectra.Core.Coverage;
 using Spectra.Core.Git;
+using Spectra.Core.Source;
 
 namespace Spectra.CLI.Commands.Docs;
 
@@ -32,8 +33,10 @@ public static class DocsTopologyHandler
         var warnings = new List<string>(loaded.Warnings);
         BaselineCommandIO.PrintWarnings(loaded.Warnings);
 
-        var sourceDir = config.Source?.LocalDir;
-        var resolver = new SourceRefResolver(root, string.IsNullOrWhiteSpace(sourceDir) ? "docs/" : sourceDir);
+        // Spec 106: every documentation root; missing roots and ambiguous bare refs become warnings.
+        var roots = DocRootSet.Create(root, config.Source);
+        warnings.AddRange(roots.Warnings);
+        var resolver = new SourceRefResolver(root, roots.FullPaths);
         var testsPath = BaselineCommandIO.TestsPath(root, config);
         var refs = new HashSet<string>(StringComparer.Ordinal);
         foreach (var suite in BaselineCommandIO.ListSuites(testsPath))
@@ -42,7 +45,9 @@ public static class DocsTopologyHandler
             refs.UnionWith(tests.Tests.SelectMany(t => t.SourceRefs).Where(r => !string.IsNullOrWhiteSpace(r)));
         }
 
-        var docs = resolver.Resolve(refs.OrderBy(r => r, StringComparer.Ordinal)).DistinctFullPaths;
+        var resolution = resolver.Resolve(refs.OrderBy(r => r, StringComparer.Ordinal));
+        warnings.AddRange(resolution.Ambiguities.Select(a => a.Note(resolver.RepoRoot)));
+        var docs = resolution.DistinctFullPaths;
         var owners = GitAccess.CreateOwnerResolver();
         var counts = new Dictionary<GitOwner, int>();
         var unowned = new List<UnownedRow>();

@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Spectra.Core.Coverage;
 using Spectra.Core.Models;
 using Spectra.Core.Models.Config;
+using Spectra.Core.Source;
 
 namespace Spectra.Core.Config;
 
@@ -162,13 +164,50 @@ public sealed class ConfigLoader
         }
 
         // A missing section the command reads gives defaults plus a warning; any other is filled silently.
-        return new ConfigLoadResult(result.Value, null)
+        var warnings = missing
+            .Where(m => m.Flag != ConfigSections.None && reads.HasFlag(m.Flag))
+            .Select(m => $"spectra.config.json has no '{m.Name}' section; using the built-in defaults.")
+            .ToList();
+        if (IgnoredLocalDirWarning(root) is { } ignored)
         {
-            Warnings = missing
-                .Where(m => m.Flag != ConfigSections.None && reads.HasFlag(m.Flag))
-                .Select(m => $"spectra.config.json has no '{m.Name}' section; using the built-in defaults.")
-                .ToList()
-        };
+            warnings.Add(ignored);
+        }
+
+        return new ConfigLoadResult(result.Value, null) { Warnings = warnings };
+    }
+
+    /// <summary>
+    /// Spec 106 (FR-003): when <c>source.local_dirs</c> is a non-empty list, <c>source.local_dir</c> is ignored. If the
+    /// file also writes <c>local_dir</c> and it isn't one of the listed folders (after normalisation), say so. Uses the
+    /// raw JSON, because the typed model can't tell a written <c>local_dir</c> from its default.
+    /// </summary>
+    internal static string? IgnoredLocalDirWarning(JsonObject root)
+    {
+        static JsonNode? Find(JsonObject obj, string name) =>
+            obj.FirstOrDefault(kv => string.Equals(kv.Key, name, StringComparison.OrdinalIgnoreCase)).Value;
+
+        if (Find(root, "source") is not JsonObject source
+            || Find(source, "local_dir") is not JsonValue localDirNode
+            || !localDirNode.TryGetValue<string>(out var localDir)
+            || string.IsNullOrWhiteSpace(localDir)
+            || Find(source, "local_dirs") is not JsonArray list)
+        {
+            return null;
+        }
+
+        var entries = list
+            .Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null)
+            .OfType<string>()
+            .ToList();
+        if (entries.Count == 0)
+        {
+            return null;
+        }
+
+        var normalized = DocRootSet.Normalize(localDir);
+        return entries.Any(e => SourceRefResolver.PathComparer.Equals(DocRootSet.Normalize(e), normalized))
+            ? null
+            : $"source.local_dir ('{localDir}') is ignored because source.local_dirs is set";
     }
 
     /// <summary>

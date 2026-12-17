@@ -76,5 +76,37 @@ public sealed class ConfigCommand : Command
             context.ExitCode = await handler.ListAutomationDirsAsync(context.GetCancellationToken());
         });
         AddCommand(listAutoDirsCmd);
+
+        // Spec 106: documentation folder subcommands (source.local_dirs).
+        var addDocDirCmd = new Command("add-doc-dir", "Add a documentation folder (source.local_dirs)");
+        var addDocPathArg = new Argument<string>("path", "Repo-relative folder to add");
+        addDocDirCmd.AddArgument(addDocPathArg);
+        addDocDirCmd.SetHandler(async (context) =>
+        {
+            var path = context.ParseResult.GetValueForArgument(addDocPathArg);
+            var handler = new ConfigHandler();
+            context.ExitCode = await handler.AddDocDirAsync(path, context.GetCancellationToken());
+        });
+        AddCommand(addDocDirCmd);
+
+        var removeDocDirCmd = new Command("remove-doc-dir", "Remove a documentation folder (source.local_dirs)");
+        var removeDocPathArg = new Argument<string>("path", "Folder to remove");
+        removeDocDirCmd.AddArgument(removeDocPathArg);
+        removeDocDirCmd.SetHandler(async (context) =>
+        {
+            var path = context.ParseResult.GetValueForArgument(removeDocPathArg);
+            var handler = new ConfigHandler();
+            context.ExitCode = await handler.RemoveDocDirAsync(path, context.GetCancellationToken());
+        });
+        AddCommand(removeDocDirCmd);
+
+        var listDocDirsCmd = new Command("list-doc-dirs", "List the documentation folders and whether each exists");
+        listDocDirsCmd.SetHandler(async (context) =>
+        {
+            var outputFormat = context.ParseResult.GetValueForOption(GlobalOptions.OutputFormatOption);
+            var handler = new ConfigHandler(outputFormat: outputFormat);
+            context.ExitCode = await handler.ListDocDirsAsync(context.GetCancellationToken());
+        });
+        AddCommand(listDocDirsCmd);
     }
 }

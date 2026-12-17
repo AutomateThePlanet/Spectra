@@ -91,13 +91,19 @@ public sealed class LegacyIndexMigrator
         var discovered = legacyIndex.Entries
             .Select(e => new DiscoveredDoc(e.Path))
             .ToList();
-        var resolution = resolver.Resolve(discovered, sourceConfig);
+        // Spec 106: a legacy index has no previous v2 suites, so the clash rule runs as on a first index.
+        var roots = DocRootSet.Create(basePath, sourceConfig);
+        var resolution = resolver.Resolve(discovered, sourceConfig, roots,
+            new Dictionary<string, string>(), new Dictionary<string, string?>());
 
         var warnings = new List<string>();
         if (resolution.Errors.Count > 0)
         {
             warnings.AddRange(resolution.Errors);
         }
+
+        warnings.AddRange(roots.Warnings);
+        warnings.AddRange(resolution.Notes);
 
         // Group entries by suite.
         var entriesBySuite = new Dictionary<string, List<DocumentIndexEntry>>(StringComparer.Ordinal);
@@ -134,6 +140,7 @@ public sealed class LegacyIndexMigrator
                 ExcludedBy = excludedBy,
                 ExcludedPattern = excludedPattern,
                 IndexFile = $"groups/{suiteId}.index.md",
+                PrefixOf = resolution.PrefixOf.TryGetValue(suiteId, out var prefixOf) ? prefixOf : null,
             });
         }
 
@@ -268,7 +275,8 @@ public sealed class LegacyIndexMigrator
                 ? config.DocIndex
                 : Path.Combine(basePath, config.DocIndex);
         }
-        return Path.Combine(basePath, config.LocalDir.TrimEnd('/', '\\'), "_index.md");
+        // Spec 106 (FR-013): the legacy single-file index lives in the primary (first) documentation root.
+        return Path.Combine(DocRootSet.Create(basePath, config).Primary.FullPath, "_index.md");
     }
 
     public static string ResolveIndexDir(string basePath, SourceConfig config)

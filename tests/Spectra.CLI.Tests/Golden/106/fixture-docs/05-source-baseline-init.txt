@@ -1,0 +1,9 @@
+# step: 05-source-baseline-init spectra ai source-baseline --init --all-suites --output-format json
+# exit: 0
+## stdout
+{"command":"source-baseline","success":true,"scope":{"all_suites":true},"dry_run":false,"force":false,"suites":[{"suite":"auth","created":0,"completed":0,"unchanged":1,"recomputed":0}],"snapshots_written":0,"notes":[],"warnings":[]}
+
+## stderr
+Source baseline — auth: 0 created, 0 completed, 1 unchanged
+Snapshots: 0 were written.
+

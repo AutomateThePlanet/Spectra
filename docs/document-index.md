@@ -32,9 +32,9 @@ The manifest is small and always loaded; per-suite files are lazy-loaded only fo
 ## How It Works
 
 1. On the migration check, the first run after upgrading from a release that wrote a single-file `docs/_index.md` triggers an auto-migration: the indexer parses the legacy file, groups entries by suite, writes the new layout, and renames the legacy file to `docs/_index.md.bak` for safekeeping. No flag required.
-2. Discovery scans the configured `source.local_dir` for Markdown files (default `docs/`) using `source.include_patterns` / `source.exclude_patterns`.
+2. Discovery scans every configured documentation folder (`source.local_dirs`, or the single `source.local_dir`, default `docs/`) for Markdown files using `source.include_patterns` / `source.exclude_patterns`. All folders feed this one index; a file under two nested folders is indexed once.
 3. Extraction pulls, for each changed file: title, H2/H3 sections with 200-char summaries, key entities (code spans, capitalized phrases, API paths, quoted strings), word count, token estimate (`words × 1.3`), file size, and SHA-256 content hash.
-4. Suite resolution assigns each document to a suite by priority: per-doc frontmatter `suite:` override, then `source.group_overrides` config, then the first directory segment under `local_dir`, then the `_root` fallback.
+4. Suite resolution assigns each document to a suite by priority: per-doc frontmatter `suite:` override, then `source.group_overrides` config, then the first directory segment under the documentation folder that contains the document, then the `_root` fallback. See [Suites across several folders](#suites-across-several-folders).
 5. Exclusion patterns matter because documents matching `coverage.analysis_exclude_patterns` (default `**/Old/**`, `**/legacy/**`, `**/archive/**`, `**/release-notes/**`, `**/CHANGELOG*`, `**/SUMMARY.md`) are still indexed and counted in coverage, but their suites are flagged `skip_analysis: true` so the AI analyzer skips them by default.
 6. Spillover kicks in when a single suite's `tokens_estimated` exceeds `coverage.max_suite_tokens` (default 80,000): per-doc spillover files land at `docs/_index/docs/{sanitized}.index.md` and the suite's manifest entry gains a `spillover_files` list.
 7. Incremental updates mean subsequent runs reuse entries whose checksum is unchanged, so only modified files re-extract their metadata.
@@ -123,6 +123,26 @@ groups:
 | `excluded_pattern` | When `excluded_by == "pattern"`, the matched glob. Omitted otherwise. |
 | `index_file` | Relative path within `_index/` to the suite's index file. |
 | `spillover_files` | Optional. Lists per-doc spillover files for suites that exceed `coverage.max_suite_tokens`. |
+| `prefix_of` | Optional. Present only on a suite whose ID was prefixed because two documentation folders had the same subfolder (`specs-auth` → `prefix_of: auth`). It is how the suite keeps its name on later runs. |
+
+## Suites across several folders
+
+With several documentation folders, two of them can produce the same suite name (`docs/auth/` and
+`product/specs/auth/`). One folder keeps the plain name and the others' documents go to `<folder name>-<suite>`, where
+the folder name is the last segment of the documentation folder (`product/specs/` → `specs`):
+
+- **Who keeps the plain name.** The folder that already had documents in that suite in the existing index. On a first
+  index, or for a name nobody had, the first listed folder. Documents pinned with frontmatter or `group_overrides`
+  don't count, and are never prefixed.
+- **Names stay put.** Reordering folders, rebuilding with `--force`, adding a folder, or removing the folder that held
+  the plain name never renames a suite that still has documents: a prefixed suite is marked with `prefix_of` and keeps
+  its name. Pin its documents with `group_overrides` to move them to another name.
+- **Still clashing.** If a prefixed name equals another suite (`team-a/docs/auth/` and `team-b/docs/auth/` both become
+  `docs-auth`), the documents merge into one suite. A repository-root folder (`.`) has no folder name, so when it
+  doesn't hold the plain name its documents merge into the holder's suite.
+- **Reported once.** `spectra docs index` prints a note for a new prefixed suite, a new cross-folder merge, or a
+  prefixed suite that kept its name after the plain one lost its documents — in the run where it happens (JSON: the
+  `warnings` array). With one documentation folder nothing changes.
 
 ## Per-suite index file format (`groups/{id}.index.md`)
 

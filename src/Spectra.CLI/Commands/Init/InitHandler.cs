@@ -5,6 +5,7 @@ using Spectra.CLI.Infrastructure;
 using Spectra.CLI.Output;
 using Spectra.CLI.Profile;
 using Spectra.CLI.Source;
+using Spectra.Core.Source;
 using Spectra.Core.Config;
 using Spectra.Core.Models.Config;
 using Spectre.Console;
@@ -149,15 +150,16 @@ public sealed class InitHandler
             });
             if (config is null) return;
 
-            var docsPath = Path.Combine(_workingDirectory, config.Source.LocalDir.TrimEnd('/', '\\'));
-            if (!Directory.Exists(docsPath)) return;
-
-            var hasFiles = Directory.EnumerateFiles(docsPath, "*.md", SearchOption.AllDirectories).Any();
+            // Spec 106: index when any documentation root holds a Markdown file.
+            var hasFiles = DocRootSet.Create(_workingDirectory, config.Source).Roots
+                .Where(r => r.Exists)
+                .Any(r => Directory.EnumerateFiles(r.FullPath, "*.md", SearchOption.AllDirectories).Any());
             if (!hasFiles) return;
 
             var indexService = new DocumentIndexService();
             var newLayout = await indexService.EnsureNewLayoutAsync(
-                _workingDirectory, config.Source, config.Coverage, forceRebuild: true, suiteFilter: null, ct);
+                _workingDirectory, config.Source, config.Coverage, forceRebuild: true, suiteFilter: null, ct,
+                outputDirs: SourceDiscovery.OutputDirsOf(config));
             _logger.LogInformation(
                 "  - docs/_index/_manifest.yaml ({Count} documents indexed across {Suites} suite(s))",
                 newLayout.Manifest.TotalDocuments,

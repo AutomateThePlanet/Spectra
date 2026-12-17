@@ -34,7 +34,7 @@ public sealed class DocumentIndexService
             LegacyIndexMigrator.ResolveIndexDir(basePath, config),
             "_checksums.json");
 
-        var files = DiscoverFiles(basePath, config, manifestPath);
+        var files = DiscoverFiles(basePath, config, manifestPath, outputDirs: null);
 
         var storedChecksums = await _checksumReader.ReadAsync(checksumsPath, ct);
         if (storedChecksums is null)
@@ -93,7 +93,8 @@ public sealed class DocumentIndexService
                 : Path.Combine(basePath, config.DocIndex);
         }
 
-        return Path.Combine(basePath, config.LocalDir.TrimEnd('/', '\\'), "_index.md");
+        // Spec 106 (FR-013): the legacy single-file index lives in the primary (first) documentation root.
+        return Path.Combine(DocRootSet.Create(basePath, config).Primary.FullPath, "_index.md");
     }
 
     /// <summary>
@@ -117,7 +118,7 @@ public sealed class DocumentIndexService
     }
 
     private static List<(string AbsolutePath, string RelativePath)> DiscoverFiles(
-        string basePath, SourceConfig config, string indexPath)
+        string basePath, SourceConfig config, string indexPath, IReadOnlyList<string>? outputDirs)
     {
         var indexRelative = Path.GetRelativePath(basePath, indexPath).Replace('\\', '/');
         // Spec 040: also exclude every artifact produced by the v2 layout
@@ -129,7 +130,7 @@ public sealed class DocumentIndexService
             .TrimEnd('/');
         var docIndexDirPrefix = docIndexDirRelative + "/";
 
-        var discovery = new SourceDiscovery(config);
+        var discovery = new SourceDiscovery(config, outputDirs);
         return discovery.DiscoverWithRelativePaths(basePath)
             .Where(f =>
                 !string.Equals(f.RelativePath, indexRelative, StringComparison.OrdinalIgnoreCase) &&
@@ -158,7 +159,8 @@ public sealed class DocumentIndexService
         CoverageConfig coverageConfig,
         bool forceRebuild = false,
         IReadOnlyList<string>? suiteFilter = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        IReadOnlyList<string>? outputDirs = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(basePath);
         ArgumentNullException.ThrowIfNull(sourceConfig);
@@ -171,15 +173,29 @@ public sealed class DocumentIndexService
 
         Directory.CreateDirectory(groupsDir);
 
+        var roots = DocRootSet.Create(basePath, sourceConfig);
         var legacyResolved = ResolveIndexPath(basePath, sourceConfig);
-        var files = DiscoverFiles(basePath, sourceConfig, legacyResolved);
+        var files = DiscoverFiles(basePath, sourceConfig, legacyResolved, outputDirs);
 
-        // Read existing manifest/checksums for incremental detection.
+        // Read existing manifest/checksums for incremental detection. Spec 106: the previous manifest and its per-suite
+        // files are read even with --force, because suite names (who holds a plain name, which prefixes are kept) come
+        // from the previous index; --force only skips reusing entries and checksums.
+        DocIndexManifest? previousManifest;
+        try
+        {
+            previousManifest = await _manifestReader.ReadAsync(manifestPath, ct);
+        }
+        catch (InvalidOperationException) when (forceRebuild)
+        {
+            // --force is also the way out of a broken index: rebuild as a first index.
+            previousManifest = null;
+        }
+
         DocIndexManifest? existingManifest = null;
         ChecksumStore? existingChecksums = null;
         if (!forceRebuild)
         {
-            existingManifest = await _manifestReader.ReadAsync(manifestPath, ct);
+            existingManifest = previousManifest;
             existingChecksums = await _checksumReader.ReadAsync(checksumsPath, ct);
         }
 
@@ -200,19 +216,24 @@ public sealed class DocumentIndexService
             }
         }
 
-        // Reuse unchanged entries from existing per-suite files.
+        // Reuse unchanged entries from existing per-suite files; remember every previous assignment (Spec 106).
         var reusableEntries = new Dictionary<string, DocumentIndexEntry>(StringComparer.Ordinal);
-        if (existingManifest is not null && existingChecksums is not null)
+        var previousAssignment = new Dictionary<string, string>(StringComparer.Ordinal);
+        var previousPrefixOf = new Dictionary<string, string?>(StringComparer.Ordinal);
+        if (previousManifest is not null)
         {
             var suiteFileReader = new SuiteIndexFileReader();
-            foreach (var group in existingManifest.Groups)
+            foreach (var group in previousManifest.Groups)
             {
+                previousPrefixOf[group.Id] = group.PrefixOf;
                 var suiteFilePath = Path.Combine(indexDir, group.IndexFile);
                 var suiteFile = await suiteFileReader.ReadAsync(suiteFilePath, group.Id, ct);
                 if (suiteFile is null) continue;
                 foreach (var entry in suiteFile.Entries)
                 {
-                    if (existingChecksums.Checksums.TryGetValue(entry.Path, out var oldHash) &&
+                    previousAssignment.TryAdd(entry.Path, group.Id);
+                    if (existingChecksums is not null &&
+                        existingChecksums.Checksums.TryGetValue(entry.Path, out var oldHash) &&
                         currentHashes.TryGetValue(entry.Path, out var newHash) &&
                         string.Equals(oldHash, newHash, StringComparison.Ordinal))
                     {
@@ -249,7 +270,7 @@ public sealed class DocumentIndexService
             RelativePath: e.Path,
             FrontmatterSuite: frontmatterSuites.TryGetValue(e.Path, out var fmSuite) ? fmSuite : null
         )).ToList();
-        var resolution = resolver.Resolve(discovered, sourceConfig);
+        var resolution = resolver.Resolve(discovered, sourceConfig, roots, previousAssignment, previousPrefixOf);
 
         // Group entries by suite.
         var entriesBySuite = new Dictionary<string, List<DocumentIndexEntry>>(StringComparer.Ordinal);
@@ -298,6 +319,7 @@ public sealed class DocumentIndexService
                 ExcludedPattern = excludedPattern,
                 IndexFile = $"groups/{suiteId}.index.md",
                 SpilloverFiles = spilloverPaths,
+                PrefixOf = resolution.PrefixOf.TryGetValue(suiteId, out var prefixOf) ? prefixOf : null,
             });
 
             // Honor --suites filter: only rewrite the named suites; others stay
@@ -358,7 +380,7 @@ public sealed class DocumentIndexService
             SkippedDocuments: manifestGroups
                 .Where(g => g.SkipAnalysis)
                 .Sum(g => g.DocumentCount),
-            ResolutionWarnings: resolution.Errors);
+            ResolutionWarnings: [.. resolution.Errors, .. roots.Warnings, .. resolution.Notes]);
     }
 
     private static (int New, int Changed, int Unchanged) ComputeChangeStats(

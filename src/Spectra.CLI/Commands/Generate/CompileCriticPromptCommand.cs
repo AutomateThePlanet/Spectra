@@ -11,6 +11,7 @@ using Spectra.Core.Index;
 using Spectra.Core.Models;
 using Spectra.Core.Models.Config;
 using Spectra.Core.Parsing;
+using Spectra.Core.Source;
 
 namespace Spectra.CLI.Commands.Generate;
 
@@ -212,6 +213,7 @@ public sealed class CompileCriticPromptCommand : Command
         }
 
         var compiled = new List<(string Id, string Prompt)>();
+        DocRootSet? roots = null;
         foreach (var entry in targets)
         {
             var full = Path.Combine(suitePath, entry.File);
@@ -243,11 +245,12 @@ public sealed class CompileCriticPromptCommand : Command
             {
                 try
                 {
-                    var sourceDir = config.Source.LocalDir ?? "docs";
+                    // Spec 106: every documentation root; notes (ambiguous anchors or bare refs) go to stderr.
+                    roots ??= DocRootSet.Create(currentDir, config.Source).WriteWarnings();
+                    void Note(string note) => Console.Error.WriteLine($"Warning: {note}");
                     docs = fullDocs
-                        ? await SourceRefDocumentLoader.LoadAsync(test.SourceRefs, currentDir, sourceDir, failOnMissing: true, ct)
-                        : await CriticSourceLoader.LoadAsync(
-                            test.SourceRefs, currentDir, sourceDir, note => Console.Error.WriteLine($"Warning: {note}"), ct);
+                        ? await SourceRefDocumentLoader.LoadAsync(test.SourceRefs, currentDir, roots.FullPaths, failOnMissing: true, ct, Note)
+                        : await CriticSourceLoader.LoadAsync(test.SourceRefs, currentDir, roots.FullPaths, Note, ct);
                 }
                 catch (FileNotFoundException ex)
                 {

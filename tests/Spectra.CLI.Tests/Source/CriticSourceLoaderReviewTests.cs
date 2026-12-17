@@ -37,7 +37,7 @@ public sealed class CriticSourceLoaderReviewTests : IDisposable
     }
 
     private Task<IReadOnlyList<Spectra.Core.Models.SourceDocument>> LoadAsync(params string[] refs) =>
-        CriticSourceLoader.LoadAsync(refs, _ws.Root, "docs", _notes.Add, CancellationToken.None);
+        CriticSourceLoader.LoadAsync(refs, _ws.Root, ["docs"], _notes.Add, CancellationToken.None);
 
     [Fact]
     public async Task MixedCaseAnchors_GiveBothSections_UnderTheCaseInsensitiveComparer()

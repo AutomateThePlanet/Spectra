@@ -1,0 +1,9 @@
+# step: 02-ingest-criteria spectra ai ingest-criteria --doc docs/features/auth/user-authentication.md --from .spectra/parity-criteria.json --output-format json
+# exit: 0
+## stdout
+{"success":true,"outcome":"Extracted","doc":"docs/features/auth/user-authentication.md","persisted":1,"ids":["AC-USER-AUTHENTICATION-001"],"dry_run":false,"written":true,"changeset":{"doc":"docs/features/auth/user-authentication.md","added":[{"id":"AC-USER-AUTHENTICATION-001","text":"Users MUST sign in with email and password"}],"modified":[],"removed":[],"metadata":[],"is_empty":false},"duplicate_ids":[],"migration":null,"warnings":[]}
+
+## stderr
+Criteria changeset for docs/features/auth/user-authentication.md
+  + AC-USER-AUTHENTICATION-001  Users MUST sign in with email and password
+

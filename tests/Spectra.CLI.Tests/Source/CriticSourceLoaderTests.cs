@@ -20,7 +20,7 @@ public sealed class CriticSourceLoaderTests : IDisposable
     public void Dispose() => _ws.Dispose();
 
     private Task<IReadOnlyList<Spectra.Core.Models.SourceDocument>> LoadAsync(params string[] refs) =>
-        CriticSourceLoader.LoadAsync(refs, _ws.Root, "docs", _notes.Add, CancellationToken.None);
+        CriticSourceLoader.LoadAsync(refs, _ws.Root, ["docs"], _notes.Add, CancellationToken.None);
 
     private static string Section(string anchor) =>
         SectionExtractor.Extract(CriticSourceWorkspace.LongDocText(), anchor).RawText!.TrimEnd('\n');

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Spectra.CLI.Source;
 using Spectra.Core.Coverage;
 using Spectra.Core.Models;
 using Spectra.Core.Models.Config;
@@ -8,6 +9,7 @@ using Spectra.Core.Models.Dashboard;
 using Spectra.Core.Models.Execution;
 using Spectra.Core.Parsing;
 using Spectra.Core.Storage;
+using Spectra.Core.Source;
 
 namespace Spectra.CLI.Dashboard;
 
@@ -680,8 +682,10 @@ public sealed class DataCollector
             }
 
             var docDetails = new List<DocumentationCoverageDetail>();
-            var docsDir = Path.Combine(_basePath, "docs");
-            if (Directory.Exists(docsDir))
+            // Spec 106 (FR-023a): every configured documentation root (was a hard-coded docs/ folder).
+            var configPathForRoots = Path.Combine(_basePath, "spectra.config.json");
+            var docRoots = DocRootSet.Create(_basePath, await ReadSourceConfigAsync(configPathForRoots));
+            if (docRoots.Roots.Any(r => r.Exists))
             {
                 // Load exclude patterns from config
                 var excludePatterns = new List<string> { "**/CHANGELOG.md" };
@@ -710,7 +714,15 @@ public sealed class DataCollector
                 var isGeneratedIndex = Source.DocumentIndexService.GeneratedIndexMatcher(
                     _basePath, await ReadSourceConfigAsync(configPath2));
 
-                var docFiles = Directory.GetFiles(docsDir, "*.md", SearchOption.AllDirectories);
+                // A file under two nested roots is counted once; a repository-root folder (.) skips hidden folders and
+                // SPECTRA's own output (as discovery does).
+                var seenDocs = new HashSet<string>(SourceRefResolver.PathComparer);
+                var docFiles = docRoots.Roots
+                    .Where(r => r.Exists)
+                    .SelectMany(r => Directory.GetFiles(r.FullPath, "*.md", SearchOption.AllDirectories)
+                        .Where(f => r.Leaf is not null || !IsHiddenOrOutput(Path.GetRelativePath(r.FullPath, f))))
+                    .Where(f => seenDocs.Add(Path.GetFullPath(f)))
+                    .ToList();
                 foreach (var docFile in docFiles)
                 {
                     var relativePath = SourceRefNormalizer.NormalizePath(
@@ -1012,6 +1024,23 @@ public sealed class DataCollector
         public int Failed { get; set; }
         public int Skipped { get; set; }
         public int Blocked { get; set; }
+    }
+
+    /// <summary>
+    /// Spec 106: for a repository-root documentation folder, whether a repo-relative file path lies in a hidden folder
+    /// or in one of SPECTRA's own output folders (tests, criteria, doc index), which are never documentation.
+    /// </summary>
+    private static bool IsHiddenOrOutput(string repoRelativePath)
+    {
+        var path = repoRelativePath.Replace('\\', '/');
+        var segments = path.Split('/');
+        if (segments.Take(segments.Length - 1).Any(s => s.StartsWith('.')))
+        {
+            return true;
+        }
+
+        return SourceDiscovery.DefaultOutputDirs.Append("docs/_index/")
+            .Any(dir => path.StartsWith(dir.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

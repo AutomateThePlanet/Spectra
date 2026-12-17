@@ -89,7 +89,7 @@ spectra ai analyze --coverage --verbosity detailed
 
 Measures which documentation files have at least one test case referencing them via `source_refs`.
 
-For each doc in `docs/`, SPECTRA checks if any test case file has it in its `source_refs` frontmatter field.
+For each doc in the documentation folders (`docs/` by default; see `source.local_dirs`), SPECTRA checks if any test case file has it in its `source_refs` frontmatter field.
 
 ### Excluding docs from the coverage percentage
 

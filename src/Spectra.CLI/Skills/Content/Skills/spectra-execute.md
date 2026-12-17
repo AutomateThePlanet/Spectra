@@ -101,7 +101,7 @@ When user doesn't specify a suite:
 ## Documentation lookup (read source docs)
 
 When the tester asks about a step or expected result mid-run, answer from the **source documentation
-directly**: take the current test case's `source_refs` (and the docs already on disk under `docs/`),
+directly**: take the current test case's `source_refs` (and the docs on disk in the documentation folders, `docs/` by default),
 Read those file(s) with the Read tool, and give a concise answer grounded in what you read. Use Grep/Glob
 to locate the relevant doc if a ref is a heading or partial path. Keep answers brief — the tester is
 mid-execution. Do not guess; if no doc covers it, say so plainly.

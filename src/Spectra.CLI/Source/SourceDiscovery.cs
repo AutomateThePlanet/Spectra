@@ -1,22 +1,41 @@
 using System.Text.RegularExpressions;
+using Spectra.Core.Coverage;
 using Spectra.Core.Models.Config;
+using Spectra.Core.Source;
 
 namespace Spectra.CLI.Source;
 
 /// <summary>
-/// Discovers source documentation files.
+/// Discovers source documentation files in every documentation root (Spec 106: <c>source.local_dirs</c>, or the single
+/// <c>source.local_dir</c>).
 /// </summary>
 public sealed class SourceDiscovery
 {
-    private readonly SourceConfig _config;
+    /// <summary>
+    /// Spec 106: SPECTRA's own output folders (repo-relative) that are never documentation, even when a root such as
+    /// <c>.</c> contains them. The doc-index folder is added from the source config.
+    /// </summary>
+    public static readonly IReadOnlyList<string> DefaultOutputDirs = ["test-cases/", "docs/criteria/"];
 
-    public SourceDiscovery(SourceConfig? config = null)
+    private readonly SourceConfig _config;
+    private readonly IReadOnlyList<string> _outputDirs;
+
+    public SourceDiscovery(SourceConfig? config = null, IReadOnlyList<string>? outputDirs = null)
     {
         _config = config ?? new SourceConfig();
+        _outputDirs = outputDirs ?? DefaultOutputDirs;
     }
 
+    /// <summary>The output folders for a loaded config: its tests dir, criteria dir and doc-index dir.</summary>
+    public static IReadOnlyList<string> OutputDirsOf(SpectraConfig config) =>
+    [
+        string.IsNullOrWhiteSpace(config.Tests?.Dir) ? "test-cases/" : config.Tests.Dir,
+        string.IsNullOrWhiteSpace(config.Coverage?.CriteriaDir) ? "docs/criteria/" : config.Coverage.CriteriaDir,
+    ];
+
     /// <summary>
-    /// Discovers all source files matching the configuration.
+    /// Discovers all source files matching the configuration, root by root in configured order; a file under two
+    /// nested roots is returned once (the first walk that reaches it).
     /// </summary>
     public IEnumerable<string> Discover(string basePath)
     {
@@ -30,19 +49,30 @@ public sealed class SourceDiscovery
         var includePatterns = _config.IncludePatterns.Select(CreateGlobRegex).ToList();
         var excludePatterns = _config.ExcludePatterns.Select(CreateGlobRegex).ToList();
 
-        var searchPath = Path.Combine(basePath, _config.LocalDir.TrimEnd('/', '\\'));
-        if (!Directory.Exists(searchPath))
-        {
-            yield break;
-        }
+        var roots = DocRootSet.Create(basePath, _config);
+        var skipped = SkippedFolders(roots.RepoRoot);
+        var seen = new HashSet<string>(SourceRefResolver.PathComparer);
 
-        foreach (var file in EnumerateFilesRecursively(searchPath))
+        foreach (var root in roots.Roots)
         {
-            var relativePath = Path.GetRelativePath(basePath, file).Replace('\\', '/');
-
-            if (ShouldInclude(relativePath, includePatterns, excludePatterns))
+            if (!root.Exists)
             {
-                yield return file;
+                continue;
+            }
+
+            foreach (var file in EnumerateFilesRecursively(root.FullPath, skipped))
+            {
+                if (!seen.Add(Path.GetFullPath(file)))
+                {
+                    continue;
+                }
+
+                var relativePath = Path.GetRelativePath(basePath, file).Replace('\\', '/');
+
+                if (ShouldInclude(relativePath, includePatterns, excludePatterns))
+                {
+                    yield return file;
+                }
             }
         }
     }
@@ -59,7 +89,25 @@ public sealed class SourceDiscovery
         }
     }
 
-    private static IEnumerable<string> EnumerateFilesRecursively(string path)
+    private HashSet<string> SkippedFolders(string repoRoot)
+    {
+        var docIndexDir = string.IsNullOrWhiteSpace(_config.DocIndexDir) ? "docs/_index" : _config.DocIndexDir;
+        var set = new HashSet<string>(SourceRefResolver.PathComparer);
+        foreach (var dir in _outputDirs.Append(docIndexDir))
+        {
+            if (string.IsNullOrWhiteSpace(dir))
+            {
+                continue;
+            }
+
+            var full = Path.IsPathRooted(dir) ? dir : Path.Combine(repoRoot, dir);
+            set.Add(Path.TrimEndingDirectorySeparator(Path.GetFullPath(full)));
+        }
+
+        return set;
+    }
+
+    private static IEnumerable<string> EnumerateFilesRecursively(string path, HashSet<string> skipped)
     {
         foreach (var file in Directory.EnumerateFiles(path))
         {
@@ -68,13 +116,14 @@ public sealed class SourceDiscovery
 
         foreach (var directory in Directory.EnumerateDirectories(path))
         {
-            // Skip hidden directories
-            if (Path.GetFileName(directory).StartsWith('.'))
+            // Skip hidden directories (.spectra, .execution, .git, …) and SPECTRA's own output folders.
+            if (Path.GetFileName(directory).StartsWith('.')
+                || skipped.Contains(Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory))))
             {
                 continue;
             }
 
-            foreach (var file in EnumerateFilesRecursively(directory))
+            foreach (var file in EnumerateFilesRecursively(directory, skipped))
             {
                 yield return file;
             }
@@ -106,8 +155,17 @@ public sealed class SourceDiscovery
 
     private static Regex CreateGlobRegex(string pattern)
     {
-        // Convert glob pattern to regex
-        var regexPattern = "^" + Regex.Escape(pattern)
+        // Convert glob pattern to regex. Spec 106: a leading **/ also matches zero folders, so a repository-root
+        // documentation folder (.) finds its top-level files. Every other repo-relative path has at least one folder,
+        // so nothing else changes.
+        var escaped = Regex.Escape(pattern);
+        var leadingAnyDir = escaped.StartsWith(@"\*\*/", StringComparison.Ordinal);
+        if (leadingAnyDir)
+        {
+            escaped = escaped[5..];
+        }
+
+        var regexPattern = "^" + (leadingAnyDir ? "(?:.*/)?" : "") + escaped
             .Replace(@"\*\*", ".*")
             .Replace(@"\*", "[^/]*")
             .Replace(@"\?", ".")

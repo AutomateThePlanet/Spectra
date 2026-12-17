@@ -70,6 +70,14 @@ public sealed class DocSuiteEntry
     public List<string>? SpilloverFiles { get; set; }
 
     /// <summary>
+    /// Spec 106: the plain name this suite's ID was derived from by the multi-root clash rule (<c>specs-auth</c> →
+    /// <c>auth</c>). Null (and omitted from the manifest) for every suite the rule didn't prefix, so a single-root index
+    /// never contains it. A suite marked here keeps its prefixed name on later runs.
+    /// </summary>
+    [YamlMember(Alias = "prefix_of", DefaultValuesHandling = DefaultValuesHandling.OmitNull)]
+    public string? PrefixOf { get; set; }
+
+    /// <summary>
     /// Validation regex for <see cref="Id"/>. Must not start with <c>.</c> or <c>-</c>.
     /// Frontmatter-supplied IDs MUST match this; others are rejected by
     /// <c>SuiteResolver</c> with a clear error pointing to the offending file.
