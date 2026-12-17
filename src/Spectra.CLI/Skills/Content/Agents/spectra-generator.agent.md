@@ -58,8 +58,8 @@ generic patterns.
   and their criteria are inlined. You **never Read a document**. Every test's `source_refs` are the
   section refs (the `###` lines of the prompt) of the behaviours it covers.
 - `mode` is `count` (the `unsourced` batch) or `count_fallback` (a custom pre-094 template): the
-  prompt names the behaviours but not their text — **read the relevant documents under `docs/` with
-  your file tools** so every test is grounded in real product behaviour. When acceptance criteria appear in the prompt under
+  prompt names the behaviours but not their text — **read the relevant documents in the documentation
+  folders (`spectra config list-doc-dirs`; `docs/` by default) with your file tools** so every test is grounded in real product behaviour. When acceptance criteria appear in the prompt under
 "ACCEPTANCE CRITERIA — MANDATORY", every test MUST map at least one criterion ID in its `criteria`
 array. `count` is guidance, not a quota — generate as many tests as the behaviours need; acceptance-
 criteria coverage is the real adequacy signal. Your output is ONLY the JSON array of test cases the

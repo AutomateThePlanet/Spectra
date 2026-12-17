@@ -117,6 +117,8 @@ public sealed class RenameResolver
     /// <summary>
     /// FR-007: the new ref keeps the original's base when the target is under it (source-dir-relative stays
     /// source-dir-relative), otherwise it is repo-root-relative; <c>/</c> separators; the <c>#anchor</c> verbatim.
+    /// Spec 106: a bare ref is rewritten relative to the documentation root that contains the target (it may have moved
+    /// to another root); a target under no root becomes repo-relative.
     /// </summary>
     private string NewRef(string sourceRef, RefLocation location, string targetFull)
     {
@@ -125,7 +127,7 @@ public sealed class RenameResolver
         var path = location.Kind switch
         {
             RefLocationKind.Absolute => targetFull,
-            RefLocationKind.SourceDirRelative when _refs.IsUnderSourceDir(targetFull) => Path.GetRelativePath(_refs.SourceDir, targetFull),
+            RefLocationKind.SourceDirRelative when _refs.ContainingSourceDir(targetFull) is { } root => Path.GetRelativePath(root, targetFull),
             _ => Path.GetRelativePath(_refs.RepoRoot, targetFull)
         };
         return path.Replace('\\', '/') + anchor;

@@ -1,0 +1,73 @@
+# step: 01-docs-index spectra docs index --output-format json
+# exit: 0
+## stdout
+{
+  "documents_indexed": 8,
+  "documents_updated": 8,
+  "documents_skipped": 6,
+  "documents_new": 8,
+  "documents_total": 8,
+  "index_path": "docs/_index/_manifest.yaml",
+  "suites": [
+    {
+      "id": "Old",
+      "document_count": 2,
+      "tokens_estimated": 10,
+      "skip_analysis": true,
+      "excluded_by": "pattern",
+      "excluded_pattern": "**/Old/**",
+      "index_file": "docs/_index/groups/Old.index.md"
+    },
+    {
+      "id": "_root",
+      "document_count": 1,
+      "tokens_estimated": 9,
+      "skip_analysis": false,
+      "excluded_by": "none",
+      "index_file": "docs/_index/groups/_root.index.md"
+    },
+    {
+      "id": "active",
+      "document_count": 1,
+      "tokens_estimated": 10,
+      "skip_analysis": false,
+      "excluded_by": "none",
+      "index_file": "docs/_index/groups/active.index.md"
+    },
+    {
+      "id": "archive",
+      "document_count": 1,
+      "tokens_estimated": 5,
+      "skip_analysis": true,
+      "excluded_by": "pattern",
+      "excluded_pattern": "**/archive/**",
+      "index_file": "docs/_index/groups/archive.index.md"
+    },
+    {
+      "id": "legacy",
+      "document_count": 1,
+      "tokens_estimated": 5,
+      "skip_analysis": true,
+      "excluded_by": "pattern",
+      "excluded_pattern": "**/legacy/**",
+      "index_file": "docs/_index/groups/legacy.index.md"
+    },
+    {
+      "id": "release-notes",
+      "document_count": 2,
+      "tokens_estimated": 6,
+      "skip_analysis": true,
+      "excluded_by": "pattern",
+      "excluded_pattern": "**/release-notes/**",
+      "index_file": "docs/_index/groups/release-notes.index.md"
+    }
+  ],
+  "manifest": "docs/_index/_manifest.yaml",
+  "command": "docs-index",
+  "status": "completed",
+  "timestamp": "<mask:timestamp>",
+  "message": "Documentation index updated"
+}
+
+## stderr
+

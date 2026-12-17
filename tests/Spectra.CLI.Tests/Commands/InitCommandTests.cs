@@ -33,6 +33,24 @@ public class InitCommandTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// Spec 106 (FR-004, FR-022): init never writes <c>source.local_dirs</c>, and a re-init without <c>--force</c> leaves a
+    /// multi-folder config untouched.
+    /// </summary>
+    [Fact]
+    public async Task HandleAsync_NeverWritesLocalDirs_AndReInitKeepsAMultiFolderConfig()
+    {
+        var handler = new InitHandler(_logger, _testDir);
+        Assert.Equal(ExitCodes.Success, await handler.HandleAsync(force: false, skipSkills: true));
+        var configPath = Path.Combine(_testDir, "spectra.config.json");
+        Assert.DoesNotContain("local_dirs", await File.ReadAllTextAsync(configPath), StringComparison.Ordinal);
+
+        const string multi = "{\"source\": {\"local_dirs\": [\"docs/\", \"product/specs/\"]}}";
+        await File.WriteAllTextAsync(configPath, multi);
+        Assert.Equal(ExitCodes.Error, await new InitHandler(_logger, _testDir).HandleAsync(force: false, skipSkills: true));
+        Assert.Equal(multi, await File.ReadAllTextAsync(configPath));
+    }
+
     [Fact]
     public async Task HandleAsync_InEmptyDirectory_CreatesConfigAndFolders()
     {

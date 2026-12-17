@@ -54,7 +54,7 @@ dotnet run --project src/Spectra.CLI -- <command>   # Run the CLI
 # Setup
 spectra init [--skip-skills] [--agent <list>|auto] [--regenerate]   # --agent: copilot,cursor,devin,codex,gemini,antigravity,kiro,opencode
 spectra update-skills
-spectra config [<key> [<value>]] | spectra config add-automation-dir|remove-automation-dir|list-automation-dirs <path>
+spectra config [<key> [<value>]] | spectra config add-|remove-automation-dir|doc-dir <path> | list-automation-dirs|list-doc-dirs
 spectra prompts list|show|validate|reset [<template-id>] [--raw] [--all]
 
 # Generation seam (spectra-generate skill; no `ai generate`; page: `ai init-seam-progress [--flow F --suite X]` … `ai finish-seam-progress`)
@@ -125,6 +125,7 @@ that drives the system under test is unrelated to SPECTRA's removed execution ad
 
 | Spec | Summary |
 |------|---------|
+| 106 | Several documentation folders: optional `source.local_dirs` (`Spectra.Core.Source.DocRootSet` is the one root resolver), `config add-doc-dir\|remove-doc-dir\|list-doc-dirs`, suite clash rule (holder keeps the plain name, others `<leaf>-<suite>` with manifest `prefix_of`, sticky), multi-root `SourceRefResolver` with ambiguity notes, dashboard reads the configured folders; single-root output byte-identical (`Golden/106`) |
 | 105 | Faster generation: batch critics in parallel (`generation.critic_parallelism`, default 4), no repair for partials that only lack doc detail (`generation.repair: auto\|ask\|off`, `partial_reason: needs-doc-detail`), "Repairing" step on the generate page, `ai progress-note` live activity + stall warning, per-step timings in `.spectra-result.json` |
 | 104 | `spectra init --agent` for copilot/cursor/devin/codex/gemini/antigravity/kiro/opencode (`src/Spectra.CLI/Install/`, neutral emit-time transform, `.spectra/manifest.<agent>.json`); Claude install byte-identical (`ClaudeInstallGoldenTests`) |
 | 103 | Human review record (merged from `078-human-review-record`): `review-flagged --action`, `reviewed_by/at`, `--re-verify`, suppression, staged `--fix` review |
@@ -138,7 +139,6 @@ that drives the system under test is unrelated to SPECTRA's removed execution ad
 | 094 | Section-scoped generation batches (`compile-prompt --batch`, `.spectra/generation-plan/`) |
 | 093 | `spectra-generate` orchestrates `spectra-analyst` / `spectra-generator` subagents; `ingest-verdict --all` results |
 | 092 | Update and criteria skills orchestrate `spectra-updater` / `spectra-repairer` / `spectra-extractor` subagents |
-| 091 | Review fixes for 090: `compiled_at` freshness, `ingest-grounding --ids`, kept hallucinated tests |
 | 090–091 | Re-verify after update: edits drop the verdict, `VERDICT_STALE`, `failed-<id>.json`, safe delete; `compiled_at` freshness, `ingest-grounding --ids`, kept hallucinated tests |
 | 086–087 | Read-only git: `relink-sources`, RELINK bucket, history bootstrap, `docs topology` (087: submodules, git env, case-insensitive renames) |
 | 084–085 | Source-change baseline: `update-triage`, `update-ack`, `source-baseline` (085: one anchor matcher, `--keep-baseline`) |

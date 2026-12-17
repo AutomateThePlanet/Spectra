@@ -153,7 +153,7 @@ spectra list --suite checkout --all     # every test's details, not just the sum
 ### `spectra config`
 
 Shows or sets `spectra.config.json` values by dotted key, and manages the automation code directories that coverage
-analysis scans for `automated_by` links.
+analysis scans for `automated_by` links and the documentation folders SPECTRA reads (`source.local_dirs`).
 
 ```bash
 spectra config                          # the whole configuration
@@ -163,7 +163,22 @@ spectra config --raw                    # raw JSON
 spectra config add-automation-dir tests/e2e
 spectra config remove-automation-dir tests/e2e
 spectra config list-automation-dirs
+spectra config add-doc-dir product/specs/     # first add writes local_dirs: [<local_dir>, product/specs/]
+spectra config remove-doc-dir product/specs/  # refuses to remove the last folder (exit 1)
+spectra config list-doc-dirs [--output-format json]
 ```
+
+`add-doc-dir` ignores a folder that is already listed (in any spelling: `docs`, `./docs/`, `docs\`) and warns when the
+folder doesn't exist yet. `remove-doc-dir` warns about a folder that isn't listed; when it removes the folder that
+`local_dir` names, `local_dir` becomes the new first entry. Neither changes any other key. `list-doc-dirs` prints one
+line per folder with `✓` / `✗` for whether it exists; in JSON:
+
+```json
+{ "doc_dirs": [ { "path": "docs/", "exists": true }, { "path": "product/specs/", "exists": false } ], "source": "local_dirs" }
+```
+
+`source` says which key produced the list (`local_dirs` or `local_dir`). With `local_dirs` in use, `spectra config`
+shows one `Directory:` line per folder, marking missing ones.
 
 ### `spectra open <path>`
 
@@ -1145,7 +1160,7 @@ spectra ai update-triage --suite checkout --dry-run         # write nothing at a
 **The unit of change.** A ref `file#anchor` is a section: the first heading whose key matches the anchor's key,
 through to the next heading of the same or a higher level (or the end of the file); the heading line is included. A
 ref without an anchor (or `file#`) is the whole file. The file is resolved as for every other command (repo root,
-then `source.local_dir`). The key is lowercase letters and digits only (percent-escapes decoded), so GitBook
+then each documentation folder in order). The key is lowercase letters and digits only (percent-escapes decoded), so GitBook
 (`#Create-customer-records`), GitHub (`#create-customer-records`) and generator-style anchors all match the heading
 "Create customer records". Headings inside fenced code (```` ``` ```` / `~~~`) are ignored.
 
@@ -1310,9 +1325,10 @@ spectra ai relink-sources --suite checkout --min-similarity 60 --dry-run   # als
 **Candidates.** One rename scan per owner repository (`git log -l0 -M<N>% --diff-filter=R`, so a large restructure
 commit is still seen as renames). A path with two or more distinct rename targets anywhere in its history is
 ambiguous and never a candidate; otherwise the chain (`a → b → c`) is followed to a file that exists now. The target
-must be under the repo root or `source.local_dir`. A bare legacy ref (`checkout.md`) is checked at the same places the
-resolver looks, in the same order. The new ref keeps the original's base when the target is under it
-(source-dir-relative stays source-dir-relative), otherwise it is repo-root-relative. Heading renames inside a file
+must be under the repo root or a documentation folder. A bare legacy ref (`checkout.md`) is checked at the same places
+the resolver looks, in the same order. The new ref keeps the original's base when the target is under it
+(source-dir-relative stays source-dir-relative, written relative to the documentation folder that now holds the
+target), otherwise it is repo-root-relative. Heading renames inside a file
 (`anchor not found`) are not relinked. A ref into a submodule that isn't checked out is never a candidate
 (`submodule not checked out: …`); on Windows and macOS a path is matched against git's history ignoring case (one
 match → git's casing in the new ref; two paths differing only in case → `ambiguous rename`).
@@ -1389,7 +1405,7 @@ does, and **no SPECTRA command ever writes to a git repository**.
   non-ASCII paths round-trip.
 - **Owners.** A doc's repository is the nearest one containing it (from its folder, or the nearest existing parent
   when the folder is gone). Submodules and nested submodules are ordinary owners; docs may also live in
-  `source.local_dir` outside the repo, or outside git entirely.
+  a documentation folder outside the repo, or outside git entirely.
 - **Never required.** When git is missing, a doc is in no repository, git refuses a repository ("dubious ownership"),
   or a call fails, git features are skipped for that path with a reason — `no git`, `not in a git repository`,
   `repository not readable (dubious ownership)`, `git failed: <message>` — and the command carries on. Without git
@@ -1451,11 +1467,12 @@ step ran. The exit code is the same either way (0 on success). Marking a test or
 
 **How `source_refs` are resolved.** A ref such as `docs/checkout.md#Payment` is resolved by dropping the
 `#fragment`, normalising `\` to `/`, and looking for the file relative to the repository root; bare
-legacy refs such as `checkout.md` fall back to the configured `source.local_dir`. A ref resolves only to a
-file under the repository or under `source.local_dir`, which may lie outside the repository (for example
-`../product-docs/docs`); refs outside both never resolve. A test is classified ORPHANED for a missing source
-only when none of its referenced files exist, and it is compared with the text of all of its referenced
-documents. `compile-critic-prompt` and `compile-repair-prompt` resolve refs the same way and fail when one is
+legacy refs such as `checkout.md` fall back to the documentation folders (`source.local_dirs` in order, or
+`source.local_dir`). When two folders both have the file, the first listed wins and the command notes the others.
+A ref resolves only to a file under the repository or under a documentation folder, which may lie outside the
+repository (for example `../product-docs/docs`); refs outside all of them never resolve. A test is classified
+ORPHANED for a missing source only when none of its referenced files exist, and it is compared with the text of all
+of its referenced documents. `compile-critic-prompt` and `compile-repair-prompt` resolve refs the same way and fail when one is
 missing, saying why: `Source ref not found: …` or `Source ref is outside the repository and the configured
 source directory: …`.
 

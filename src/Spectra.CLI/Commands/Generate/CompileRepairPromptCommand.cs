@@ -10,6 +10,7 @@ using Spectra.Core.Models;
 using Spectra.Core.Models.Config;
 using Spectra.Core.Models.Grounding;
 using Spectra.Core.Parsing;
+using Spectra.Core.Source;
 
 namespace Spectra.CLI.Commands.Generate;
 
@@ -169,7 +170,9 @@ public sealed class CompileRepairPromptCommand : Command
         IReadOnlyList<SourceDocument> sourceDocs;
         try
         {
-            sourceDocs = await SourceRefDocumentLoader.LoadAsync(test.SourceRefs, currentDir, config.Source.LocalDir ?? "docs", failOnMissing: true, ct);
+            var roots = DocRootSet.Create(currentDir, config.Source).WriteWarnings();
+            sourceDocs = await SourceRefDocumentLoader.LoadAsync(test.SourceRefs, currentDir, roots.FullPaths, failOnMissing: true, ct,
+                note => Console.Error.WriteLine($"Warning: {note}"));
         }
         catch (FileNotFoundException ex)
         {

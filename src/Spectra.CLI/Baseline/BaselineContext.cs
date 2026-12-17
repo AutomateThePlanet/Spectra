@@ -4,6 +4,7 @@ using Spectra.Core.Coverage;
 using Spectra.Core.Criteria;
 using Spectra.Core.Diagnostics;
 using Spectra.Core.Models.Config;
+using Spectra.Core.Source;
 using Spectra.Core.Text;
 
 namespace Spectra.CLI.Baseline;
@@ -98,8 +99,9 @@ public sealed class BaselineContext
 
     public static async Task<BaselineContext> CreateAsync(string repoRoot, SpectraConfig config, CancellationToken ct)
     {
-        var sourceDir = config.Source?.LocalDir;
-        var resolver = new SourceRefResolver(repoRoot, string.IsNullOrWhiteSpace(sourceDir) ? "docs/" : sourceDir);
+        // Spec 106: every documentation root; missing or duplicate roots are noted once (multi-root only).
+        var roots = DocRootSet.Create(repoRoot, config.Source);
+        var resolver = new SourceRefResolver(repoRoot, roots.FullPaths);
 
         var criteriaDir = config.Coverage?.CriteriaDir;
         var files = await CriteriaStore.ScanFilesAsync(
@@ -119,6 +121,11 @@ public sealed class BaselineContext
         }
 
         var context = new BaselineContext(repoRoot, resolver, criteria, criteriaText);
+        foreach (var warning in roots.Warnings)
+        {
+            context._notes.Add(warning);
+        }
+
         foreach (var duplicate in CriteriaDuplicateScanner.Scan(files))
         {
             context._notes.Add($"criterion {duplicate.Id} is defined more than once; the first was used");
@@ -136,6 +143,11 @@ public sealed class BaselineContext
         }
 
         var resolution = _resolver.Resolve([sourceRef]);
+        foreach (var ambiguity in resolution.Ambiguities)
+        {
+            _notes.Add(ambiguity.Note(_resolver.RepoRoot));
+        }
+
         RefSection result;
         if (resolution.Resolved.Count == 0)
         {

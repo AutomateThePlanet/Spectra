@@ -14,18 +14,24 @@ public static class SourceRefDocumentLoader
     /// Resolves and reads the referenced documents, each file once, in first-reference order.
     /// Blank refs are ignored. With <paramref name="failOnMissing"/>, a ref that does not resolve throws
     /// <see cref="FileNotFoundException"/> whose message says why (<see cref="MissingMessage"/>); otherwise it is
-    /// skipped. <paramref name="sourceDir"/> is the configured <c>source.local_dir</c> (Spec 080 A2/A5: callers
-    /// read it through <c>ConfigLoader</c>; it may lie outside the repository).
+    /// skipped. <paramref name="sourceDirs"/> are the documentation roots in order (Spec 106:
+    /// <c>DocRootSet.FullPaths</c>; Spec 080 A2/A5: they may lie outside the repository). <paramref name="note"/>
+    /// receives one line per bare ref that several roots could satisfy.
     /// </summary>
     public static async Task<IReadOnlyList<SourceDocument>> LoadAsync(
         IReadOnlyList<string> sourceRefs,
         string repoRoot,
-        string sourceDir,
+        IReadOnlyList<string> sourceDirs,
         bool failOnMissing,
-        CancellationToken ct)
+        CancellationToken ct,
+        Action<string>? note = null)
     {
-        var resolver = new SourceRefResolver(repoRoot, sourceDir);
+        var resolver = new SourceRefResolver(repoRoot, sourceDirs);
         var resolution = resolver.Resolve(sourceRefs);
+        foreach (var ambiguity in resolution.Ambiguities)
+        {
+            note?.Invoke(ambiguity.Note(resolver.RepoRoot));
+        }
 
         if (failOnMissing && resolution.Missing.FirstOrDefault(m => m.Reason != MissingReason.Empty) is { } missing)
         {

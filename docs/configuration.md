@@ -42,7 +42,8 @@ SPECTRA is configured via `spectra.config.json` at the repository root. Run `spe
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `mode` | string | `"local"` | Source mode; `local` is the only working value |
-| `local_dir` | string | `"docs/"` | Path to documentation directory |
+| `local_dir` | string | `"docs/"` | Path to the documentation folder. Ignored when `local_dirs` is a non-empty list. |
+| `local_dirs` | string[] | — | Optional list of documentation folders, read in order. When non-empty it is the complete set of folders and `local_dir` is ignored (with a warning if `local_dir` names a folder that isn't in the list). Absent or `[]` means `local_dir` is the only folder. Manage it with `spectra config add-doc-dir` / `remove-doc-dir` / `list-doc-dirs`. |
 | `space_name` | string | — | Accepted and ignored — the Copilot Spaces lookup was removed |
 | `doc_index_dir` | string | `"docs/_index"` | Directory containing the v2 index layout (`_manifest.yaml`, `_checksums.json`, `groups/{suite}.index.md`). |
 | `doc_index` | string | — | Legacy single-file path. Used only by the auto-migrator on first run after upgrading. New writes always use `doc_index_dir`. |
@@ -50,6 +51,31 @@ SPECTRA is configured via `spectra.config.json` at the repository root. Run `spe
 | `max_file_size_kb` | int | `50` | Maximum file size to process |
 | `include_patterns` | string[] | `["**/*.md"]` | Glob patterns for files to include |
 | `exclude_patterns` | string[] | `["**/CHANGELOG.md"]` | Glob patterns for files to exclude (does NOT touch the analyzer-input filter; see `coverage.analysis_exclude_patterns` for that) |
+
+### Several documentation folders
+
+```json
+{
+  "source": {
+    "local_dirs": ["docs/", "product/specs/"]
+  }
+}
+```
+
+- **One index, one criteria store.** Every folder feeds the same `docs/_index/` and `docs/criteria/`; a document that
+  sits under two nested folders (`product/` and `product/specs/`) is indexed once.
+- **Order matters only for ties.** The first folder holds the legacy `_index.md`, and a bare `source_refs` entry
+  (`billing.md`) found in two folders resolves to the first one, with a note. Refs written repo-relative
+  (`product/specs/billing.md#Totals`) are never ambiguous.
+- **Suite names.** A document's suite is the first folder beneath the documentation folder that contains it, as
+  before. When two folders both have, say, `auth/`, one keeps the plain `auth` and the other's documents go to
+  `<folder name>-auth` (`specs-auth` for `product/specs/`); the run reports it once. The plain name stays with the
+  folder that already had it in the index, so adding a folder never renames an existing suite, and a prefixed suite
+  keeps its name when the plain one's folder is removed later. To rename a suite, pin its documents with
+  `group_overrides` (or frontmatter `suite:`); pinned suites are never prefixed.
+- **Missing folders** are reported on every run and skipped; they never fail a command.
+- `include_patterns` and `exclude_patterns` match repo-relative paths in every folder. A folder of `.` (the repository
+  root) skips hidden folders and SPECTRA's own output (tests, criteria, index).
 
 ## `tests` — Test Case Output
 

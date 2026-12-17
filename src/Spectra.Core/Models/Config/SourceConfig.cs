@@ -13,6 +13,15 @@ public sealed class SourceConfig
     [JsonPropertyName("local_dir")]
     public string LocalDir { get; init; } = "docs/";
 
+    /// <summary>
+    /// Spec 106: optional ordered list of documentation folders. When non-empty it is the complete set of roots and
+    /// <see cref="LocalDir"/> is ignored; absent or empty means <see cref="LocalDir"/> is the single root. Read roots
+    /// through <see cref="Spectra.Core.Source.DocRootSet"/>, never from this property directly.
+    /// </summary>
+    [JsonPropertyName("local_dirs")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? LocalDirs { get; init; }
+
     [JsonPropertyName("space_name")]
     public string? SpaceName { get; init; }
 

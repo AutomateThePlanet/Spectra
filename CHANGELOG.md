@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — Several documentation folders
+
+### Added
+
+- **`source.local_dirs`: read documentation from several folders.** A workspace can list its documentation folders
+  (`"local_dirs": ["docs/", "product/specs/"]`); when the list is non-empty it replaces `local_dir`, and `spectra` warns
+  if `local_dir` names a folder that isn't in it. Every folder feeds the one doc index (`docs/_index/`) and the one
+  criteria store (`docs/criteria/`); nested folders never index a document twice; a missing folder is reported on every
+  run and skipped. Discovery, suite resolution, criteria, the source baseline and `update-triage`, `relink-sources` and
+  git rename detection, `docs topology`, critic and repair source loading, `ai update`, `init` and `spectra config` all
+  read the full set. The init template is unchanged.
+- **`spectra config add-doc-dir` / `remove-doc-dir` / `list-doc-dirs`.** The first add on a single-folder workspace
+  writes `[local_dir, <new>]`; removing the last folder is refused (exit 1); removing the folder `local_dir` names moves
+  `local_dir` to the new first entry. `list-doc-dirs --output-format json` gives `{doc_dirs: [{path, exists}], source}`.
+- **Suite names across folders.** When two folders produce the same suite name (`docs/auth/`, `product/specs/auth/`),
+  the folder that already held the name keeps it (the first listed one on a first index) and the others get
+  `<folder name>-<suite>` (`specs-auth`), marked in the manifest with `prefix_of`. Suite IDs never change when folders are
+  added, reordered or removed, or on `--force`; names that still clash merge. Each new prefixed suite, cross-folder merge
+  or kept prefix is reported once, in `docs index` warnings (JSON: a new `warnings` array, present only when non-empty).
+- **Bare `source_refs` across folders.** A ref such as `billing.md` resolves against each folder in order; when two
+  folders have the file the first wins with a note. Repo-relative refs are unchanged. A bare ref relinked after a rename
+  is written relative to the folder that now holds the document.
+
+### Fixed
+
+- The dashboard's documentation coverage read a hard-coded `docs/` folder; it now reads the configured folders.
+- A leading `**/` in `include_patterns` / `exclude_patterns` also matches files directly in the repository root (only
+  reachable with a `.` documentation folder).
+
+With only `local_dir` set, every command's output and every written file are byte-identical to 2.9.0.
+
 ## [2.9.0] - 2026-12-16 — Faster generation: parallel critics, no useless repair, live activity page
 
 ### Changed

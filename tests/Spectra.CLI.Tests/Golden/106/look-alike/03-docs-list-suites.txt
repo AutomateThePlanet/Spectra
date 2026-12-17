@@ -1,0 +1,31 @@
+# step: 03-docs-list-suites spectra docs list-suites --output-format json
+# exit: 0
+## stdout
+{
+  "suites": [
+    {
+      "id": "auth",
+      "document_count": 1,
+      "tokens_estimated": 13,
+      "skip_analysis": false,
+      "excluded_by": "none",
+      "index_file": "docs/_index/groups/auth.index.md"
+    },
+    {
+      "id": "docs-auth",
+      "document_count": 1,
+      "tokens_estimated": 13,
+      "skip_analysis": false,
+      "excluded_by": "none",
+      "index_file": "docs/_index/groups/docs-auth.index.md"
+    }
+  ],
+  "total_suites": 2,
+  "total_documents": 2,
+  "command": "docs-list-suites",
+  "status": "completed",
+  "timestamp": "<mask:timestamp>"
+}
+
+## stderr
+

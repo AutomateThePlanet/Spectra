@@ -14,6 +14,7 @@ using Spectra.Core.Models;
 using Spectra.Core.Models.Config;
 using Spectra.Core.Models.Coverage;
 using Spectra.Core.Update;
+using Spectra.Core.Source;
 
 namespace Spectra.CLI.Commands.Update;
 
@@ -276,10 +277,17 @@ public sealed class UpdateHandler
         _progress.Success($"Loading {suite} suite... {readResult.Tests.Count} tests");
 
         // Load source documents
-        var sourceDir = Path.Combine(basePath, config.Source.LocalDir ?? "docs");
+        // Spec 106: refs resolve against every documentation root.
+        var docRoots = DocRootSet.Create(basePath, config.Source);
+        foreach (var warning in docRoots.Warnings)
+        {
+            _progress.Warning(warning);
+        }
+
+        var sourceDirs = docRoots.FullPaths;
         var sourceContents = await _progress.StatusAsync(
             "Loading documentation...",
-            async () => await LoadSourceDocumentsAsync(basePath, sourceDir, readResult.Tests, ct));
+            async () => await LoadSourceDocumentsAsync(basePath, sourceDirs, readResult.Tests, ct));
 
         _progress.Success($"Loading documentation... {sourceContents.Count} files");
 
@@ -585,17 +593,17 @@ public sealed class UpdateHandler
     /// Loads the text of every document the tests reference, keyed by the ref exactly as written in the test
     /// (so <see cref="TestClassifier"/> can look it up). Refs are resolved by the shared
     /// <see cref="SourceRefResolver"/> (Spec 078): fragments stripped, separators normalised, repo-root first,
-    /// then the source dir for legacy bare refs. Each file is read once; unresolved refs get no entry.
+    /// then each documentation root for legacy bare refs. Each file is read once; unresolved refs get no entry.
     /// </summary>
     private static async Task<Dictionary<string, string>> LoadSourceDocumentsAsync(
         string repoRoot,
-        string sourceDir,
+        IReadOnlyList<string> sourceDirs,
         IReadOnlyList<TestCase> tests,
         CancellationToken ct)
     {
         var contents = new Dictionary<string, string>(StringComparer.Ordinal);
         var fileText = new Dictionary<string, string>(StringComparer.Ordinal);
-        var resolver = new SourceRefResolver(repoRoot, sourceDir);
+        var resolver = new SourceRefResolver(repoRoot, sourceDirs);
 
         var sourceRefs = tests.SelectMany(t => t.SourceRefs).Distinct(StringComparer.Ordinal).ToList();
 

@@ -219,7 +219,7 @@ The assistant walks you through every workflow (test generation, criteria extrac
 ## Architecture
 
 ```
-docs/                        <- Source documentation
+docs/ (+ source.local_dirs)  <- Source documentation, one folder or several
   |
 docs/_index/                 <- Document index (manifest + per-suite files, incremental)
   |

@@ -163,7 +163,8 @@ public sealed class DocsIndexHandler
                 config.Coverage,
                 forceRebuild: force,
                 suiteFilter: _suiteFilter,
-                ct));
+                ct,
+                outputDirs: SourceDiscovery.OutputDirsOf(config)));
 
         WriteProgressResult("writing-manifest",
             $"Indexed {newLayout.Manifest.TotalDocuments} documents across {newLayout.Manifest.Groups.Count} suite(s)",
@@ -221,6 +222,7 @@ public sealed class DocsIndexHandler
             Manifest = Path.GetRelativePath(currentDir, manifestPath).Replace('\\', '/'),
             Suites = suiteEntries,
             Migration = migrationRecord,
+            Warnings = newLayout.ResolutionWarnings.Count > 0 ? newLayout.ResolutionWarnings : null,
         };
 
         WriteResultFile(result, isTerminal: true);

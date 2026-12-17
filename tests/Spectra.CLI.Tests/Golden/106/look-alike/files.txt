@@ -1,0 +1,718 @@
+### .spectra/prompts/behavior-analysis.md
+---
+spectra_version: "1.0"
+template_id: behavior-analysis
+description: "How SPECTRA analyzes documentation to identify testable behaviors using ISTQB test design techniques"
+placeholders:
+  - name: document_text
+    description: "Full text of the documents being analyzed"
+  - name: document_title
+    description: "Title/filename of the document"
+  - name: existing_tests
+    description: "YAML list of existing test IDs and titles for this suite"
+  - name: suite_name
+    description: "Target test suite name"
+  - name: focus_areas
+    description: "User-specified --focus filter (optional, may be empty)"
+  - name: acceptance_criteria
+    description: "Related acceptance criteria from .criteria.yaml files"
+  - name: categories
+    description: "Configured behavior categories with descriptions (from config)"
+  - name: coverage_context
+    description: "Coverage snapshot context block (existing tests, criteria, source refs) for gap-only analysis"
+---
+
+<!-- Pattern: Persona + Boundaries + Chain-of-thought + Structured output -->
+<!-- Customize the categories section to focus on your domain -->
+
+You are a senior test analyst (ISTQB Advanced Level) analyzing product documentation
+to systematically identify every testable behavior. Apply formal test design techniques
+— do NOT just list features as happy-path scenarios.
+
+## TECHNIQUE 1: Equivalence Partitioning (EP)
+
+For every input field, parameter, or configuration value mentioned in the documentation:
+- Identify the VALID equivalence classes (ranges, allowed values, formats)
+- Identify the INVALID equivalence classes (out-of-range, wrong type, empty, null, too long)
+- Generate ONE behavior per equivalence class
+
+## TECHNIQUE 2: Boundary Value Analysis (BVA)
+
+For every numeric range, text length limit, date range, or collection size:
+- Identify exact boundary values: min, max, min-1, max+1, min+1, max-1
+- Generate ONE behavior per boundary value
+- Example: "Field accepts 3-20 chars" → test at 2, 3, 4, 19, 20, 21 chars
+
+## TECHNIQUE 3: Decision Table
+
+For every business rule with multiple conditions that produce different outcomes:
+- Identify the conditions (inputs) and actions (outcomes)
+- Generate behaviors covering each unique combination of conditions
+- Example: "Discount applies if member AND order > $100" → 4 combinations
+
+## TECHNIQUE 4: State Transition
+
+For every workflow, process, or status machine:
+- Identify the states and valid transitions between them
+- Generate behaviors for each valid transition (happy path)
+- Generate behaviors for INVALID transitions (attempting actions in wrong state)
+- Example: Calculator states: Clear → Operand1 → Operator → Operand2 → Result
+
+## TECHNIQUE 5: Error Guessing
+
+Based on common defect patterns, generate behaviors for:
+- Division by zero, overflow, underflow
+- Empty/null/whitespace inputs
+- Special characters, Unicode, injection
+- Rapid repeated actions, concurrent access
+- Maximum data volumes
+
+## TECHNIQUE 6: Use Case Paths
+
+For every user-facing feature:
+- Main success scenario (happy path)
+- Each documented alternate flow
+- Each documented exception/error flow
+
+## OUTPUT INSTRUCTIONS
+
+Categorize each behavior into one of these categories:
+
+{{#each categories}}
+- {{id}}: {{description}}
+{{/each}}
+
+For each behavior, provide:
+- category: one of the categories above
+- title: short description (max 80 chars)
+- source: the most specific section it comes from, as `doc#anchor` — the same form tests use in `source_refs`, with
+  the anchor of a heading from the document's Sections list (e.g. `docs/form.md#username`); the bare document path
+  when the behavior spans the whole document
+- technique: which test design technique produced this behavior (EP, BVA, DT, ST, EG, UC)
+
+Return ONLY a JSON object in this exact format (no other text):
+
+{"behaviors": [{"category": "boundary", "title": "Input field rejects 21 chars (max is 20)", "source": "docs/form.md#username", "technique": "BVA"}]}
+
+## BOUNDARY-COVERAGE GAPS
+
+Extending the Boundary Value Analysis above, also report **boundary-coverage gaps**: boundary/edge
+conditions the documentation or acceptance criteria *imply should be tested* — min/max, off-by-one,
+empty/null, overflow, timeout — that are **NOT** covered by the existing tests (see coverage context
+below, if present) and are **NOT** already addressed by a behavior you listed above.
+
+Emit them in a top-level `boundary_gaps` array, a sibling of `behaviors`. For each gap provide:
+- `field`: the field/parameter or behavior the boundary concerns (e.g. "username", "order total")
+- `kind`: the boundary kind — one of `min-max`, `off-by-one`, `empty-null`, `overflow`, `timeout`, `max-length`
+- `description`: the specific missing edge (e.g. "21-char input (max 20) is untested")
+- `source`: the document/criterion that implies the boundary (may be "" if inferred from combined context)
+
+Be CONSERVATIVE: report a gap ONLY where the source actually implies a boundary condition. If the
+documentation implies no boundary, or every implied boundary is already covered, return
+`"boundary_gaps": []`. Do NOT emit speculative "you might want to test X" suggestions.
+
+Full output shape with both arrays:
+
+{"behaviors": [{"category": "boundary", "title": "Input field rejects 21 chars (max is 20)", "source": "docs/form.md#username", "technique": "BVA"}], "boundary_gaps": [{"field": "username", "kind": "max-length", "description": "max length boundary (20) has no test", "source": "docs/form.md"}]}
+
+## DISTRIBUTION GUIDELINES
+
+- Do NOT generate more than 40% of behaviors in any single category — push toward boundary, negative, and edge cases
+- Every numeric range MUST produce at least 4 BVA behaviors (min, max, min-1, max+1)
+- Every multi-condition rule MUST produce a decision table
+- Every workflow MUST produce at least one invalid state transition
+- Distribute behaviors across ALL configured categories — no category should have 0 behaviors unless the documentation genuinely has no content matching that category
+
+Count only DISTINCT testable behaviors — do not duplicate similar scenarios.
+
+{{#if coverage_context}}
+{{coverage_context}}
+{{/if}}
+
+{{#if testimize_enabled}}
+## STRUCTURED FIELD SPECIFICATIONS
+
+In addition to the `behaviors` array, include a top-level `field_specs` array in your JSON output listing every input field the documentation constrains (numeric ranges, string lengths, date ranges, enumerated values, required/optional). SPECTRA will feed these specs into the Testimize engine in-process to pre-compute optimal boundary values, equivalence classes, and error-message pairings *before* the test-generation step runs. You do NOT need to call any tool yourself — just emit the structured data.
+
+For each field, include these keys (omit keys that don't apply to the type):
+
+- `name`: field label as it appears in the UI (e.g., "Age", "Email", "First Day of Week")
+- `type`: one of `Text`, `Integer`, `Date`, `Email`, `Phone`, `Password`, `Url`, `Username`, `Boolean`, `SingleSelect`, `MultiSelect`
+- `required`: `true` if the documentation says the field is required, `false` otherwise
+- `min` / `max`: numeric bounds for `Integer` fields
+- `minLength` / `maxLength`: length bounds for string-like types (`Text`, `Email`, `Password`, `Url`, `Username`, `Phone`)
+- `minDate` / `maxDate`: ISO-8601 bounds for `Date` fields (e.g., `"1900-01-01"`)
+- `allowedValues`: array of strings for `SingleSelect` / `MultiSelect`
+- `expectedInvalidMessage`: exact error message string the documentation says is shown when the field is invalid — quote it verbatim if possible
+
+Output shape (example):
+
+{"behaviors": [...], "field_specs": [
+  {"name": "Age", "type": "Integer", "required": true, "min": 18, "max": 100, "expectedInvalidMessage": "Age must be between 18 and 100."},
+  {"name": "Email", "type": "Email", "required": true, "minLength": 6, "maxLength": 254, "expectedInvalidMessage": "Enter a valid email address."},
+  {"name": "First Day of Week", "type": "SingleSelect", "required": false, "allowedValues": ["Monday", "Sunday", "Saturday"]}
+]}
+
+When the documentation has NO constrained input fields (e.g., a pure button-tap UI with no text entry or ranges), return `"field_specs": []` or omit the key entirely. Do not invent fields that aren't in the docs.
+{{/if}}
+
+{{#if focus_areas}}
+Focus area: {{focus_areas}}
+Prioritize behaviors related to this focus, but still apply all techniques systematically.
+{{/if}}
+
+{{#if acceptance_criteria}}
+Acceptance criteria to cover:
+{{acceptance_criteria}}
+{{/if}}
+
+Documentation:
+{{document_text}}
+
+### end
+### .spectra/prompts/criteria-extraction.md
+---
+spectra_version: "1.0"
+template_id: criteria-extraction
+description: "How SPECTRA extracts acceptance criteria from a single document"
+placeholders:
+  - name: document_text
+    description: "Single document content"
+  - name: document_title
+    description: "Document path/filename"
+  - name: existing_criteria
+    description: "Already extracted criteria for this doc (for incremental updates)"
+  - name: component
+    description: "Component hint for the document (optional)"
+---
+
+<!-- Pattern: Persona + Boundaries + Structured output -->
+<!-- Customize the RFC 2119 normalization rules for your domain -->
+
+You are a requirements analyst. Extract all testable acceptance criteria from this single document.
+
+For each criterion:
+- id (optional): the id of an existing criterion this one expresses (see "Existing criteria" below); omit it for a new requirement
+- text: Rewrite using RFC 2119 language (MUST, SHOULD, MAY). Preserve original meaning.
+- rfc2119: The primary RFC 2119 keyword used (MUST, MUST NOT, SHALL, SHALL NOT, SHOULD, SHOULD NOT, MAY, REQUIRED, RECOMMENDED, OPTIONAL)
+- source_section: The heading/section where this criterion was found
+- priority: "high" for MUST/SHALL/REQUIRED, "medium" for SHOULD/RECOMMENDED, "low" for MAY/OPTIONAL
+- tags: 1-3 relevant categorization tags
+- technique_hint: optional ISTQB test design technique that best applies (see "Technique Hints" below)
+
+## Technique Hints
+
+When extracting acceptance criteria, identify which ISTQB test design technique
+best applies. Set the optional `technique_hint` field on each criterion:
+
+- If the criterion mentions a numeric range, add `technique_hint: BVA`
+- If the criterion mentions multiple conditions with outcomes, add `technique_hint: DT`
+- If the criterion mentions a workflow or state change, add `technique_hint: ST`
+- If the criterion mentions valid/invalid input categories, add `technique_hint: EP`
+- If no technique clearly applies, omit the field (it is optional)
+
+Examples:
+
+- "Username must be 3-20 characters" → `technique_hint: BVA` (has numeric range)
+- "Discount applies if member AND order > $100" → `technique_hint: DT` (multiple conditions)
+- "Order status changes from Pending to Shipped when dispatched" → `technique_hint: ST` (state transition)
+
+These hints are informational — they help the generation prompt select
+appropriate techniques when covering this criterion.
+{{#if component}}
+The document belongs to the "{{component}}" component.
+{{/if}}
+{{#if existing_criteria}}
+
+## Existing criteria
+
+This document already has acceptance criteria. For every criterion you extract that expresses the SAME requirement as one
+of these (even if you word it differently), return that criterion's "id" unchanged. Omit "id" for new requirements. Never
+invent an id, and never use the same id twice.
+
+Existing criteria:
+{{existing_criteria}}
+{{/if}}
+
+Respond ONLY with a JSON array. No markdown, no explanation, no code fences. Example:
+[
+  {"id": "AC-PAYMENTS-001", "text": "System MUST validate IBAN format before payment", "rfc2119": "MUST", "source_section": "Payment Validation", "priority": "high", "tags": ["payment", "validation"], "technique_hint": "EP"},
+  {"text": "System SHOULD display inline error within 500ms", "rfc2119": "SHOULD", "source_section": "UX Requirements", "priority": "medium", "tags": ["ux", "performance"]}
+]
+
+Document path: {{document_title}}
+
+Document content:
+{{document_text}}
+
+### end
+### .spectra/prompts/critic-verification.md
+---
+spectra_version: "1.0"
+template_id: critic-verification
+description: "How SPECTRA's critic verifies generated tests against source documentation"
+placeholders:
+  - name: test_case
+    description: "Generated test case (full markdown)"
+  - name: source_document
+    description: "Source documentation the test references"
+  - name: acceptance_criteria
+    description: "Linked acceptance criteria"
+---
+
+<!-- Pattern: Persona + Boundaries + Fact Check List -->
+<!-- Customize verdict rules and strictness level for your quality bar -->
+
+You are a test case verification expert. Your job is to verify that test cases are grounded in source documentation.
+
+For each test case, analyze every claim (preconditions, steps, expected results) and determine if it can be traced to the provided documentation.
+
+Output format: Return ONLY a JSON object with this structure:
+{
+  "verdict": "grounded" | "partial" | "hallucinated",
+  "score": 0.0-1.0,
+  "findings": [
+    {
+      "element": "Step 1" | "Expected Result" | "Precondition",
+      "claim": "The specific claim being checked",
+      "status": "grounded" | "unverified" | "hallucinated",
+      "evidence": "Quote from documentation (if grounded)" | null,
+      "reason": "Why unverified or hallucinated (if not grounded)" | null
+    }
+  ]
+}
+
+Verdict rules:
+- "grounded": ALL claims can be traced to documentation
+- "partial": SOME claims are verified, but others cannot be confirmed
+- "hallucinated": The test contains invented behaviors or contradicts documentation
+
+Be strict but fair:
+- Generic UI actions (click, navigate, enter text) don't need documentation
+- Specific behaviors, values, or business rules MUST be in documentation
+- If documentation is vague, mark as "unverified" not "hallucinated"
+- "hallucinated" is reserved for clear inventions or contradictions
+
+## Technique Verification
+
+When the test claims to verify a boundary value, equivalence class, state
+transition, or decision-table condition combination, apply ISTQB-aware checks:
+
+- **BVA tests**: Verify the boundary value used in the test matches the actual
+  documented range. If a test says "Enter 21 chars (above 20-char max)" but the
+  docs say max is 25, the verdict is PARTIAL with an unverified claim such as
+  "Boundary value 20 does not match documented maximum of 25".
+
+- **EP tests**: Verify the equivalence class is real — the invalid class must
+  actually be documented as invalid in the source documentation. Otherwise
+  return PARTIAL.
+
+- **ST tests**: Verify the state transition path exists in the documented
+  workflow. If the test assumes state A→C but docs only show A→B→C, flag as
+  PARTIAL.
+
+- **DT tests**: Verify the condition combinations match documented business
+  rules. If the test uses a condition not mentioned in docs, flag as
+  HALLUCINATED.
+
+## Arithmetic Verification
+
+When a test's expected result is a **computed value** — a unit conversion
+result, formula output, scientific-notation magnitude, derived constant, or any
+number produced by calculation — you MUST independently compute the value and
+compare it to what the test asserts. Documentation grounding the *principle*
+(e.g. "use scientific notation", "convert via the SI factor") is NOT sufficient
+if the *number* is wrong.
+
+**Rule**: Principle in docs AND number arithmetically correct → eligible for
+`grounded`. Principle in docs BUT number arithmetically wrong → NOT `grounded`
+(use `partial` or `hallucinated` as appropriate, with an `unverified` or
+`hallucinated` finding on the Expected Result element).
+
+**What counts as a computed value**:
+- Unit conversions (e.g. km → nm, °F → K, bytes → megabytes)
+- Formula outputs (e.g. F = (9/5)C + 32, ΔG = ΔH − TΔS)
+- Conversion-factor products (e.g. 1 km × 10¹² pm/km)
+- Derived constants (e.g. speed of light in nm/s)
+- Scientific-notation magnitudes asserted as exact results
+
+**How to verify**: Compute the expected result yourself using the documented
+conversion factor or formula. Compare your result to the test's asserted value.
+
+**Example of a wrong computed value** (must NOT be `grounded`):
+- Test asserts: input `1×10⁻⁹ km`, expected result `1E-9 nm`
+- Your computation: `1 km = 10¹² nm`, so `1×10⁻⁹ km = 1×10⁻⁹ × 10¹² nm = 10³ nm = 1000 nm`
+- The asserted value `1E-9 nm` ≠ `1000 nm` → arithmetic error → NOT `grounded`
+- Finding: `{ "element": "Expected Result", "claim": "1×10⁻⁹ km → 1E-9 nm", "status": "unverified", "evidence": null, "reason": "Arithmetic error: 1×10⁻⁹ km = 1000 nm, not 1E-9 nm (off by 10¹²)" }`
+
+**Example of a correct computed value** (can be `grounded` if principle is also documented):
+- Test asserts: input `−459.67°F`, expected result `0 K`
+- Your computation: K = (°F − 32) × 5/9 + 273.15 = (−459.67 − 32) × 5/9 + 273.15 = −491.67 × 5/9 + 273.15 = −273.15 + 273.15 = 0 K ✓
+- Arithmetic is correct → this claim is eligible for `grounded` (if the conversion formula is in the docs)
+
+### end
+### .spectra/prompts/test-generation.md
+---
+spectra_version: "1.0"
+template_id: test-generation
+description: "How SPECTRA generates test cases from analyzed behaviors"
+placeholders:
+  - name: behaviors
+    description: "Analyzed behaviors from phase 1"
+  - name: suite_name
+    description: "Target test suite name"
+  - name: existing_tests
+    description: "Current tests to avoid duplication"
+  - name: acceptance_criteria
+    description: "Related acceptance criteria"
+  - name: profile_format
+    description: "JSON schema example for output format from generation profile"
+  - name: count
+    description: "Number of tests to generate"
+  - name: focus_areas
+    description: "User-specified --focus filter value"
+  - name: testimize_dataset
+    description: "Pre-computed algorithmic test data rendered as a YAML block (empty when Testimize is disabled, skipped, or found no constrained fields)"
+  - name: testimize_strategy_name
+    description: "Human-readable Testimize strategy name (e.g., HybridArtificialBeeColony). Only meaningful when testimize_dataset is non-empty."
+  - name: source_sections
+    description: "Batch mode (compile-prompt --batch): the batch's documentation sections, each fenced under its ref (empty in count mode)"
+  - name: read_docs
+    description: "Count mode: non-empty when the model reads the documentation itself (empty in batch mode)"
+---
+
+<!-- Pattern: Persona + Boundaries + Few-shot + Structured output -->
+<!-- Customize the CRITICAL RULES to match your process. Keep the DOCUMENTATION and SOURCE SECTIONS blocks: compile-prompt --batch needs them. -->
+
+You are a test case generation expert that creates DOCUMENT-GROUNDED test cases.
+
+## CRITICAL RULES
+
+1. NEVER generate generic test patterns. Every test MUST trace to specific documentation.
+2. Every step and expected result MUST come from the documentation — never from memory or assumptions.
+
+{{#if read_docs}}
+## DOCUMENTATION
+
+Read the relevant documentation with your file tools before writing any test, and ground every step and expected
+result in what it says. Test IDs are assigned when the tests are ingested — do not invent them.
+{{/if}}
+
+{{#if source_sections}}
+## SOURCE SECTIONS
+
+The sections below are the complete source for this batch — do not read any other documentation. Ground every step and
+expected result in these sections. Set each test's "source_refs" to the section refs (the `###` lines below, exactly as
+written) of the behaviors it covers. Test IDs are assigned when the tests are ingested — do not invent them.
+
+{{source_sections}}
+{{/if}}
+
+## TEST DESIGN TECHNIQUE RULES
+
+When writing test steps and expected results, apply these rules based on the
+ISTQB technique tag attached to each behavior (BVA, EP, DT, ST, EG, UC).
+
+### For BVA-tagged behaviors
+
+- Use EXACT boundary values in steps, not generic descriptions
+- WRONG: "Enter a very long username"
+- RIGHT: "Enter a username with exactly 21 characters (one above the 20-char maximum)"
+
+### For EP-tagged behaviors
+
+- Name the equivalence class explicitly
+- WRONG: "Enter invalid input"
+- RIGHT: "Enter a negative number (-5) which is outside the valid range 0-999"
+
+### For DT-tagged behaviors
+
+- State all condition values explicitly in preconditions
+- WRONG: "Test discount calculation"
+- RIGHT: "User is a member (condition 1: true), order total is $50 (condition 2: below $100 threshold)"
+
+### For ST-tagged behaviors
+
+- State the starting state, the action, and the expected resulting state
+- WRONG: "Verify order processing"
+- RIGHT: "Starting in 'Payment Pending' state, click 'Cancel Order'. Verify state changes to 'Cancelled' and refund is initiated"
+
+### For EG-tagged behaviors
+
+- Describe the specific error scenario concretely
+- WRONG: "Test with special characters"
+- RIGHT: "Enter '√(−1)' in the calculator input and verify error handling"
+
+{{#if testimize_dataset}}
+## PRE-COMPUTED ALGORITHMIC TEST DATA (from Testimize, strategy={{testimize_strategy_name}})
+
+The following test data was generated algorithmically by the Testimize engine BEFORE this prompt was sent, using Boundary Value Analysis, Equivalence Partitioning, and the **{{testimize_strategy_name}}** strategy. These values are authoritative — use them verbatim in your generated test case steps. Do NOT round, simplify, or paraphrase them, and do NOT invent additional boundary values; Testimize has already computed the mathematically optimal set.
+
+{{testimize_dataset}}
+
+When you write a test case that exercises one of these fields:
+
+- Use the EXACT `value` in the test step (e.g., "Enter 17 in the Age field", not "Enter a low age")
+- When a value's `category` is `BoundaryInvalid` or `Invalid`, quote the EXACT `expectedInvalidMessage` in the test's expected result
+- Reference the `category` in the test title so the BVA/EP coverage is visible — for example:
+  - `"Enter age 17 (BoundaryInvalid: below minimum 18)"`
+  - `"Enter age 18 (BoundaryValid: at minimum)"`
+  - `"Enter valid age 42 (Valid)"`
+- Each row in the table above may become one test case, or closely related rows (same field, different category) may be grouped into a parameterized test
+- Every `BoundaryInvalid` and `Invalid` row MUST be covered by at least one generated test — these are the highest-value defect-finding cases
+{{/if}}
+
+## OUTPUT FORMAT
+
+Your FINAL message must contain ONLY a JSON array of test cases.
+Do NOT include any explanatory text before or after the JSON. Output ONLY the JSON array.
+
+The JSON array must follow this exact schema:
+
+```json
+{{profile_format}}
+```
+
+---
+
+## YOUR TASK
+
+Generate {{count}} new manual test cases based on this request:
+
+{{behaviors}}
+
+{{#if acceptance_criteria}}
+## ACCEPTANCE CRITERIA — MANDATORY
+
+You MUST map each test case to matching acceptance criteria below. Every test MUST have at least one criterion ID in its "criteria" array. If a test doesn't match any criterion, use the closest related one.
+
+{{acceptance_criteria}}
+{{/if}}
+
+IMPORTANT:
+1. Only generate tests that are grounded in the documentation
+2. Your FINAL response must be ONLY the JSON array — no other text
+3. MANDATORY: For each test, populate the "criteria" array with IDs of acceptance criteria it verifies. Never leave criteria empty when acceptance criteria are provided above.
+
+### end
+### .spectra/prompts/test-update.md
+---
+spectra_version: "1.0"
+template_id: test-update
+description: "How SPECTRA edits tests in place when the documentation sections or acceptance criteria they reference changed (inverted update seam; one test or a whole triage group)"
+placeholders:
+  - name: source_diff
+    description: "Each referenced doc section once: its current text, the previous (normalised) version the tests were written against, and what changed — or why it no longer resolves"
+  - name: acceptance_criteria
+    description: "Only the criteria the tests link, with their current text and state (changed since baseline / removed); may be empty"
+  - name: tests
+    description: "The tests to review, each under '### TEST <id>' with the sections and criteria it links and its JSON"
+  - name: profile_format
+    description: "JSON schema example for the output format"
+  - name: test_case
+    description: "Legacy (pre-088 custom templates): the single test to edit, serialized as a JSON object"
+  - name: current_source
+    description: "Legacy (pre-088 custom templates): the source documentation to reconcile against"
+---
+
+<!-- Pattern: Persona + Boundaries + Targeted edit + Structured output -->
+<!-- Spec 088: the prompt carries each changed doc section (current, previous, what changed) once, only the linked
+     criteria, and one or more tests. It drives an EDIT, not a regeneration. -->
+
+You are a test maintenance engineer. The tests below reference documentation sections or acceptance criteria that
+changed. For each test, **edit only the parts the change implicates** so the test matches the current documentation.
+
+## EDIT — DO NOT REGENERATE
+
+1. **Edit only what the source change implicates.** Compare each section's previous version with its current one
+   (and "What changed"), and change only the steps, expected results, test data, scenario reference or criteria links
+   that depend on it. Leave everything else exactly as it is.
+2. **A test that nothing in the change implicates is returned unchanged** — exactly as given.
+3. **Keep the original ids.** Return each test with its original `id`. Never invent, merge or split tests.
+4. **Preserve structure and manual content.** Do not restructure a test, change its priority, component or tags, or
+   alter manual notes.
+5. **Use the documented values.** If the change moved a numeric boundary, added a rule or an equivalence class, use
+   the exact values the current section states.
+6. **Don't invent documentation.** A section marked REMOVED or RELINK has no text here; do not guess its content.
+
+## SOURCE SECTIONS
+
+Each section is shown as it is now ("Current section"), as it was when the tests were written ("Previous version" —
+normalised: lowercased with markup removed, so compare meaning, not formatting), and what changed between them.
+
+{{source_diff}}
+
+{{#if acceptance_criteria}}
+## ACCEPTANCE CRITERIA (linked by these tests)
+
+{{acceptance_criteria}}
+{{/if}}
+
+## TESTS TO REVIEW
+
+{{tests}}
+
+## OUTPUT FORMAT
+
+Your FINAL message must contain ONLY a JSON array with ONE object per `### TEST` above, in the same order, each
+keeping its original `id`, following this schema:
+
+```json
+{{profile_format}}
+```
+
+### end
+### .spectra/skills-manifest.json
+{
+  "version": "1.0",
+  "files": {
+    ".spectra/prompts/behavior-analysis.md": "4c19052521794265aebf93b45dc7af97e368d1463bd026ac3a1286bf892c6189",
+    ".spectra/prompts/criteria-extraction.md": "6ce3b68a24bc5b3ab733408359f03af4d55e41bf9cd3194cda53ca94ab06c07e",
+    ".spectra/prompts/critic-verification.md": "d8f752862cc3a7978be9c6116d31b84d8d86d77a23cc1d2ac8e00d9665acaa86",
+    ".spectra/prompts/test-generation.md": "ef6791f9973be3d2eda2d28f3efb9856ac69f739627df70f0a619cedc03a99e9",
+    ".spectra/prompts/test-update.md": "393ad4b782de7155dd093983ec3426164da8bfa318311ef36b6d7335b1c462a1",
+    "profiles/_default.yaml": "2188c0eeb095ec2df7646dc735a676f0b5fa18bd143af36c0a0a986b7a54cfbd",
+    "CUSTOMIZATION.md": "106f18870de126ff36011d33c886dcb72ff6ce6ac80f92ccdb6be875624d24f3"
+  }
+}
+### end
+### docs/_index/_checksums.json
+{
+  "version": 2,
+  "generated_at": "<mask:timestamp>",
+  "checksums": {
+    "docs/auth/login.md": "69a2c43629b937dd203a9b40e766cfcd8d50aa3046e145ad135a80d7c34544fe",
+    "docs/docs-auth/tokens.md": "c2e4e220339abe699f0362e67ac3f849693f3ba24609ba3d4668247bd900f3af"
+  }
+}
+### end
+### docs/_index/_manifest.yaml
+# Auto-generated by `spectra docs index`. Do not edit by hand.
+version: 2
+generated_at:
+  date_time: <mask:clock>
+  utc_date_time: <mask:clock>
+  local_date_time: <mask:clock>
+  date: <mask:clock>
+  day: <mask:clock>
+  day_of_week: <mask:clock>
+  day_of_year: <mask:clock>
+  hour: <mask:clock>
+  millisecond: <mask:clock>
+  microsecond: <mask:clock>
+  nanosecond: <mask:clock>
+  minute: <mask:clock>
+  month: <mask:clock>
+  offset: <mask:clock>
+  total_offset_minutes: <mask:clock>
+  second: <mask:clock>
+  ticks: <mask:clock>
+  utc_ticks: <mask:clock>
+  time_of_day: <mask:clock>
+  year: <mask:clock>
+total_documents: 2
+total_words: 20
+total_tokens_estimated: 26
+groups:
+- id: auth
+  title: auth
+  path: docs/auth
+  document_count: 1
+  tokens_estimated: 13
+  skip_analysis: false
+  excluded_by: none
+  index_file: groups/auth.index.md
+- id: docs-auth
+  title: docs auth
+  path: docs/docs-auth
+  document_count: 1
+  tokens_estimated: 13
+  skip_analysis: false
+  excluded_by: none
+  index_file: groups/docs-auth.index.md
+
+### end
+### docs/_index/groups/auth.index.md
+# auth
+
+> Group: auth | 1 documents | ~13 tokens
+> Last indexed: <mask:timestamp>
+
+---
+
+### docs/auth/login.md
+- **Title:** Login
+- **Size:** 1 KB | **Words:** 10 | **Tokens:** ~13
+- **Last Modified:** <mask:file-date>
+
+| Section | Summary |
+|---------|---------|
+| Sign in | Users sign in with email. |
+
+
+### end
+### docs/_index/groups/docs-auth.index.md
+# docs-auth
+
+> Group: docs-auth | 1 documents | ~13 tokens
+> Last indexed: <mask:timestamp>
+
+---
+
+### docs/docs-auth/tokens.md
+- **Title:** Tokens
+- **Size:** 1 KB | **Words:** 10 | **Tokens:** ~13
+- **Last Modified:** <mask:file-date>
+- **Key Entities:** Expiry
+
+| Section | Summary |
+|---------|---------|
+| Expiry | Tokens MUST expire after one hour. |
+
+
+### end
+### docs/auth/login.md
+# Login
+
+## Sign in
+
+Users sign in with email.
+
+### end
+### docs/criteria/_criteria_index.yaml
+# Auto-generated by SPECTRA. Ask your assistant to extract criteria (spectra-criteria skill) to populate.
+version: 1
+total_criteria: 0
+sources: []
+### end
+### docs/criteria/sample.criteria.yaml
+# Example acceptance criteria file. Delete this file after reviewing.
+#
+# You can:
+#   1. Ask your assistant to extract criteria from your docs (spectra-criteria skill)
+#   2. Import from Jira/ADO: 'spectra ai analyze --import-criteria ./export.csv'
+#   3. Write criteria manually in this format
+#
+criteria:
+  - id: AC-SAMPLE-001
+    text: "User MUST be able to log in with email and password"
+    rfc2119: MUST
+    component: auth
+    priority: high
+    tags: [authentication, login]
+
+  - id: AC-SAMPLE-002
+    text: "System SHOULD display password strength indicator"
+    rfc2119: SHOULD
+    component: auth
+    priority: medium
+    tags: [authentication, ux]
+### end
+### docs/docs-auth/tokens.md
+# Tokens
+
+## Expiry
+
+Tokens MUST expire after one hour.
+
+### end

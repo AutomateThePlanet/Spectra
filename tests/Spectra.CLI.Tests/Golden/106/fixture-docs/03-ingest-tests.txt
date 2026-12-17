@@ -1,0 +1,7 @@
+# step: 03-ingest-tests spectra ai ingest-tests auth --from .spectra/parity-tests.json --output-format json
+# exit: 0
+## stdout
+{"success":true,"persisted":1,"ids":["TC-301"],"baseline":{"created":1,"updated":0,"unchanged":0,"snapshots_written":1,"mode":"rebuild"},"warnings":[],"critic_parallelism":4}
+
+## stderr
+

@@ -9,6 +9,7 @@ using Spectra.Core.Models;
 using Spectra.Core.Models.Config;
 using Spectra.Core.Models.Grounding;
 using Spectra.Core.Parsing;
+using Spectra.Core.Source;
 
 namespace Spectra.CLI.Commands.Generate;
 
@@ -86,6 +87,7 @@ public sealed class CompileRepairBatchCommand : Command
         var verdictFiles = Directory.GetFiles(verdictDir, "critic-verdict-*.json")
             .OrderBy(f => f);
 
+        DocRootSet? roots = null;
         foreach (var vf in verdictFiles)
         {
             ct.ThrowIfCancellationRequested();
@@ -142,7 +144,12 @@ public sealed class CompileRepairBatchCommand : Command
 
             // Load source docs
             IReadOnlyList<SourceDocument> sourceDocs;
-            try { sourceDocs = await SourceRefDocumentLoader.LoadAsync(test.SourceRefs, currentDir, config.Source.LocalDir ?? "docs", failOnMissing: false, ct); }
+            roots ??= DocRootSet.Create(currentDir, config.Source).WriteWarnings();
+            try
+            {
+                sourceDocs = await SourceRefDocumentLoader.LoadAsync(test.SourceRefs, currentDir, roots.FullPaths, failOnMissing: false, ct,
+                    note => Console.Error.WriteLine($"Warning: {note}"));
+            }
             catch { sourceDocs = []; }
 
             var (prompt, _) = RepairPromptCompiler.Compile(test, nonGrounded, sourceDocs);
