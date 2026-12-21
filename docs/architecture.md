@@ -3,7 +3,7 @@ title: Architecture
 nav_order: 5
 has_children: true
 has_toc: false
-permalink: /architecture
+permalink: /architecture.html
 description: "How SPECTRA works inside: how a request flows through skills, the CLI and your files, how tests are double-checked, the document index and the glossary."
 ---
 

@@ -51,7 +51,7 @@ generation profile
 
 run, run console
 : A run is one pass through a set of test cases with a result per test. The run console is the local web page where
-  you record **PASS**, **FAIL**, **BLOCKED** or **SKIP**. See [Run tests with your agent](execution-agents).
+  you record **PASS**, **FAIL**, **BLOCKED** or **SKIP**. See [Run tests with your agent](execution-agents.md).
 
 skill
 : A step-by-step workflow SPECTRA installs into your AI agent. Your request picks the skill. See

@@ -19,7 +19,7 @@ Full text of every documentation page in one file: https://spectra.automatethepl
 - [Tune how tests are written](https://spectra.automatetheplanet.com/generation-profiles.html): test fields, prompt templates and where each setting lives
 - [Testimize integration](https://spectra.automatetheplanet.com/testimize-integration.html): what the optional Testimize setting does today
 - [Use SPECTRA in CI](https://spectra.automatetheplanet.com/ci.html): validate test case files and publish the dashboard on every push, no AI agent needed
-- [Deployment](https://spectra.automatetheplanet.com/deployment): how to host the SPECTRA dashboard
+- [Deployment](https://spectra.automatetheplanet.com/deployment.html): how to host the SPECTRA dashboard
 - [Cloudflare Pages setup](https://spectra.automatetheplanet.com/deployment/cloudflare-pages-setup.html): deploy the dashboard to Cloudflare Pages with optional GitHub OAuth
 
 ## AI agents and test execution
@@ -27,7 +27,7 @@ Full text of every documentation page in one file: https://spectra.automatethepl
 - [Use other AI agents](https://spectra.automatetheplanet.com/ai-agents.html): GitHub Copilot, Cursor, Devin, Codex, Gemini, Antigravity, Kiro, OpenCode
 - [AI agent installs](https://spectra.automatetheplanet.com/ai-agents-reference.html): what `spectra init --agent` installs for each supported agent, and use next to BELLATRIX Agent
 - [Skills and agents](https://spectra.automatetheplanet.com/skills-integration.html): the skills and subagents SPECTRA installs into your AI agent
-- [Run tests with your agent](https://spectra.automatetheplanet.com/execution-agents): run manual test cases and record pass, fail, blocked or skip in a browser console
+- [Run tests with your agent](https://spectra.automatetheplanet.com/execution-agents.html): run manual test cases and record pass, fail, blocked or skip in a browser console
 - [AI models and cost](https://spectra.automatetheplanet.com/ai-models-cost-guide.html): how SPECTRA spends AI usage and how to control it
 
 ## Coverage
@@ -37,7 +37,7 @@ Full text of every documentation page in one file: https://spectra.automatethepl
 
 ## Reference
 
-- [Reference index](https://spectra.automatetheplanet.com/user-guide): CLI, configuration, test format, coverage, skills, agents, costs and migrations
+- [Reference index](https://spectra.automatetheplanet.com/user-guide.html): CLI, configuration, test format, coverage, skills, agents, costs and migrations
 - [CLI reference](https://spectra.automatetheplanet.com/cli-reference.html): every `spectra` command, option and exit code
 - [Configuration](https://spectra.automatetheplanet.com/configuration.html): complete reference for `spectra.config.json`
 - [Test format](https://spectra.automatetheplanet.com/test-format.html): Markdown test case files with YAML frontmatter
@@ -47,7 +47,7 @@ Full text of every documentation page in one file: https://spectra.automatethepl
 
 ## Architecture
 
-- [Architecture](https://spectra.automatetheplanet.com/architecture): how a request flows through skills, the CLI and your files
+- [Architecture](https://spectra.automatetheplanet.com/architecture.html): how a request flows through skills, the CLI and your files
 - [Architecture overview](https://spectra.automatetheplanet.com/architecture/overview.html): how SPECTRA's subsystems work together
 - [How SPECTRA double-checks your tests](https://spectra.automatetheplanet.com/grounding-verification.html): the critic and the grounded, partial, hallucinated, flagged and unverified verdicts
 - [How test case generation works](https://spectra.automatetheplanet.com/analysis/cli-vs-chat-generation.html): the generation pipeline from docs to verified test files

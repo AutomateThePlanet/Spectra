@@ -3,7 +3,7 @@ title: Deployment
 parent: Guides
 nav_order: 11
 has_children: true
-permalink: /deployment
+permalink: /deployment.html
 description: "How to host the SPECTRA dashboard as a static site, and why the execution console is never deployed: it runs only as a local server on 127.0.0.1."
 ---
 
@@ -22,4 +22,4 @@ SPECTRA has two web surfaces with **different** deployment models:
 
 The console is **not** deployed anywhere. It is launched on the engineer's machine and talks straight to
 the local execution database (`.execution/spectra.db`), and it is never committed and never served remotely.
-See [Run tests with your agent](execution-agents) for how the console is used.
+See [Run tests with your agent](execution-agents.md) for how the console is used.

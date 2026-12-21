@@ -94,6 +94,6 @@ expected result and links to the doc sections it came from ([Test format](test-f
 
 - [Review flagged tests](review)
 - [Check coverage and build the dashboard](coverage)
-- [Run tests with your agent](execution-agents)
+- [Run tests with your agent](execution-agents.md)
 - [Update tests when your docs change](keep-tests-up-to-date)
 - Not sure what to ask? Say "help" or "help me get started" to your agent.

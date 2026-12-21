@@ -35,7 +35,7 @@ code 1 when a file is invalid, so the build fails. Add `--output-format json` to
 
 It needs two repository secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Setup, including sign-in for
 the dashboard: [Cloudflare Pages setup](deployment/cloudflare-pages-setup). For another host, keep steps 1–3 and
-publish `site/` your way ([Deployment](deployment)).
+publish `site/` your way ([Deployment](deployment.md)).
 
 {% include screenshot.html narrow=true file="progress-coverage-done" alt="SPECTRA progress page after the coverage analysis, all steps done" caption="The same coverage step run locally. In CI, read the result from the log or from .spectra-result.json." %}
 

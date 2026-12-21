@@ -1962,9 +1962,8 @@ html.search-active {
 }
 @media (prefers-reduced-motion: reduce) { #cc-main, #cc-main * { transition: none !important; } }
 
-/* "Cookie settings" button in the footer's sub row, same look as the Privacy Policy link next to it */
+/* "Cookie settings" button in the footer's sub row, same look as the Privacy Policy link before it ("Privacy Policy · Cookie settings") */
 .atp-footer-sub .cookie-settings-link {
-  margin-left: 1rem;
   padding: 0;
   font: inherit;
   color: t.$white;
