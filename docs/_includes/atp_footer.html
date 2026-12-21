@@ -74,7 +74,7 @@
       </div>
     </div>
     <div class="atp-footer-sub">
-      <small>©{{ site.time | date: "%Y" }} Automate The Planet LTD All Rights Reserved <a href="{{ atp }}/privacy-policy/">Privacy Policy</a></small>
+      <small>©{{ site.time | date: "%Y" }} Automate The Planet LTD All Rights Reserved <a href="{{ atp }}/privacy-policy/">Privacy Policy</a>{%- if site.google_analytics and site.google_analytics.size > 0 and jekyll.environment == 'production' %}<span aria-hidden="true">&nbsp;·</span> <button type="button" class="cookie-settings-link" data-cookie-settings>Cookie settings</button>{%- endif %}</small>
     </div>
     {%- if site.footer_content %}
     <div class="atp-footer-sub atp-footer-content">

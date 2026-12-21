@@ -19,7 +19,7 @@ user-journey:
       text: "Every test is checked against your docs. You decide on the ones that are flagged."
     - title: Run
       icon: execute
-      href: /execution-agents
+      href: /execution-agents.html
       text: "Ask to run a suite and record each result in a console in your browser."
     - title: Coverage
       icon: cover

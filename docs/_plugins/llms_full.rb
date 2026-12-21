@@ -144,7 +144,7 @@ module SpectraLlmsFull
     # [text](relative/page.md#anchor) -> [text](https://host/base/page.html#anchor) when it names a page.
     def links(text, page)
       dir = File.dirname(page.path.tr('\\', '/'))
-      # jekyll-relative-links (an earlier generator) has already turned .md links into /Spectra/... paths.
+      # jekyll-relative-links (an earlier generator) has already turned .md links into <baseurl>/... paths.
       site_path = %r{\]\((#{Regexp.escape(@site.config['baseurl'].to_s)}/[^)\s]*)\)}
       text = text.gsub(site_path) { "](#{@site.config['url']}#{Regexp.last_match(1)})" }
       text.gsub(/\]\((?!https?:|mailto:|#|\/)([^)\s#]+)(#[^)\s]*)?\)/) do

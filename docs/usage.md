@@ -100,4 +100,4 @@ model: it builds each prompt and validates and saves what the model returns. Det
 - [Review flagged tests](review)
 - [Check coverage and build the dashboard](coverage)
 - [Update tests when your docs change](keep-tests-up-to-date)
-- [Run tests with your agent](execution-agents)
+- [Run tests with your agent](execution-agents.md)

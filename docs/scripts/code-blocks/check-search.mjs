@@ -3,7 +3,7 @@
 // request for lunr.min.js fails (the "lunr is not defined" race: assets/js/just-the-docs.js must wait for lunr and
 // request it again), and when the query is typed before the search index has loaded.
 //   cd docs/scripts/code-blocks && npm ci && npx playwright install chromium   (once)
-//   node check-search.mjs <path-to-_site> --base /Spectra [--runs 20]
+//   node check-search.mjs <path-to-_site> [--base <baseurl, if any>] [--runs 20]
 // Exits 1 when any run fails.
 import fs from 'node:fs';
 import http from 'node:http';

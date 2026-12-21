@@ -1,8 +1,16 @@
 title: SPECTRA
 description: AI-native test generation and execution framework
 theme: just-the-docs
-url: https://automatetheplanet.github.io
-baseurl: /Spectra
+url: https://spectra.automatetheplanet.com
+baseurl: ""
+
+# Cookie consent + Google Analytics 4 (production builds only, loaded after consent: _includes/head_custom.html, assets/js/consent.js)
+google_analytics: "G-XCFNM7Z9L0"
+cookie_domain: ".automatetheplanet.com"
+privacy_policy_url: "https://www.automatetheplanet.com/privacy-policy/"
+# search engine ownership meta tags, written only when not empty
+google_site_verification: ""
+bing_site_verification: ""
 lang: en-US
 
 # jekyll-seo-tag: social preview image (og:image / twitter:image) for every page, and the Twitter account

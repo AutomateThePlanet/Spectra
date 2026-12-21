@@ -4,7 +4,7 @@ description: "Reference for the SPECTRA CLI, spectra.config.json, the test case 
 nav_order: 2
 has_children: true
 has_toc: false
-permalink: /user-guide
+permalink: /user-guide.html
 ---
 
 # Reference

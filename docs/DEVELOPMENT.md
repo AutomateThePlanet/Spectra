@@ -32,8 +32,10 @@ The site is Jekyll with the just-the-docs theme, in `docs/`. With Ruby 3.3 and b
 ```bash
 cd docs
 bundle install
-bundle exec jekyll serve --baseurl /Spectra      # http://127.0.0.1:4000/Spectra/
+bundle exec jekyll serve                         # http://127.0.0.1:4000/
 ```
+
+The cookie banner and Google Analytics are in production builds only (`JEKYLL_ENV=production bundle exec jekyll build`); `jekyll serve` shows neither.
 
 Before you commit a docs change, build the site and check that every page's Markdown was converted:
 
@@ -47,10 +49,10 @@ starts with a tag, such as a code span wrapped so the next line begins with `<pa
 
 The docs workflow also checks colour contrast (axe-core, WCAG AA) on every page at 1440 and 390 px. For now it only
 warns. To run it locally: `cd docs/scripts/a11y && npm ci && npx playwright install chromium`, then
-`node check-contrast.js ../../_site --base /Spectra`.
+`node check-contrast.js ../../_site`.
 
 Search: `cd docs/scripts/code-blocks && npm ci && npx playwright install chromium`, then
-`node check-search.mjs ../../_site --base /Spectra --runs 20`. It types a query in the header search and expects
+`node check-search.mjs ../../_site --runs 20`. It types a query in the header search and expects
 results, also when the first `lunr.min.js` request fails and when the query is typed before the index has loaded.
 Both are handled by `assets/js/just-the-docs.js`, a copy of the theme file (just-the-docs 0.12.0) with two changes
 marked "SPECTRA" / `withLunr`; copy it again when the theme is updated.

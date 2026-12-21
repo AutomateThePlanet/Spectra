@@ -53,13 +53,13 @@ The **Coverage** tab shows the three numbers with drill-down lists:
 
 {% include screenshot.html file="dashboard-coverage" alt="Dashboard coverage tab: documentation 100 percent (7 of 7), acceptance criteria 98.6 percent, automation 25.2 percent" caption="The Calculator demo: every doc has tests, 69 of 70 extracted criteria have tests, and 275 of 1,091 test cases are automated." %}
 
-The **Run History** tab lists past test runs ([Run tests with your agent](execution-agents)).
+The **Run History** tab lists past test runs ([Run tests with your agent](execution-agents.md)).
 
 ## Where the results are
 
 | What | Where |
 |---|---|
-| Dashboard | `site/` (static files; open `site/index.html` or [publish it](deployment)) |
+| Dashboard | `site/` (static files; open `site/index.html` or [publish it](deployment.md)) |
 | Automation links | the `automated_by:` field of each linked test case |
 
 Criteria coverage counts only criteria that exist, so [extract acceptance criteria](criteria) first. Documents such

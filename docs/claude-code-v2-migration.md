@@ -170,7 +170,7 @@ CLI-only, and the agent that drives it is a native Claude Code skill
 If you have an old `.vscode/mcp.json` entry or `mcp__spectra__*` permission from a pre-v2 install,
 it's dead weight and safe to remove. `spectra init` no longer writes either.
 
-Today's flow: [Run tests with your agent](execution-agents).
+Today's flow: [Run tests with your agent](execution-agents.md).
 
 ### The separate BELLATRIX/Nova MCP
 
