@@ -2,7 +2,7 @@
 // Code-block test for a built Jekyll site: every page with a <pre>, at 1440 and 390 px, must use the shared code
 // blocks correctly (see codeblock-check.mjs). Exits 1 when any block fails.
 //   npm ci && npx playwright install chromium           (once, in this folder)
-//   node check-code-blocks.mjs <path-to-_site> [--base /Spectra] [--workers 4] [--full]
+//   node check-code-blocks.mjs <path-to-_site> [--base <baseurl, if any>] [--workers 4] [--full]
 // Default: a representative set of pages (one per page type, plus pages until every block kind is covered);
 // --full: every page with a <pre>.
 import fs from 'node:fs';

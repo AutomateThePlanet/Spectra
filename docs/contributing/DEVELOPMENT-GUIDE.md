@@ -111,7 +111,7 @@ The docs are a Jekyll site in `docs/` (theme just-the-docs). With Ruby 3.3 and b
 ```bash
 cd docs
 bundle install
-bundle exec jekyll serve --baseurl /Spectra   # http://127.0.0.1:4000/Spectra/
+bundle exec jekyll serve                      # http://127.0.0.1:4000/
 ```
 
 After a build, check that every page's Markdown was converted:
@@ -140,7 +140,7 @@ other repositories; do not edit them by hand:
 
   ```bash
   cd docs/scripts/code-blocks && npm ci && npx playwright install chromium
-  node check-code-blocks.mjs ../../_site --base /Spectra --full   # every page; without --full: a representative set
+  node check-code-blocks.mjs ../../_site --full   # every page; without --full: a representative set
   ```
 
 ### USAGE.md and CUSTOMIZATION.md: two separate copies

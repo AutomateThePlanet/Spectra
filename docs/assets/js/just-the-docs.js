@@ -456,6 +456,15 @@ function searchLoaded(index, docs) {
   searchInput.addEventListener('focusout', updateSearchFocus);
   searchResults.addEventListener('focusout', updateSearchFocus);
 
+  // SPECTRA: one GA4 "search" event per submitted query (Enter, or a click on a result), only when analytics was accepted
+  function trackSearch() {
+    var text = searchInput.value.trim();
+    if (text && typeof window.gtag === 'function') window.gtag('event', 'search', { search_term: text });
+  }
+  jtd.addEvent(searchResults, 'click', function(e){
+    if (e.target.closest && e.target.closest('.search-result')) trackSearch();
+  });
+
   jtd.addEvent(searchInput, 'keyup', function(e){
     switch (e.keyCode) {
       case 27: // When esc key is pressed, hide the results and clear the field
@@ -508,6 +517,8 @@ function searchLoaded(index, docs) {
           var first = document.querySelector('.search-result');
           if (first) {
             first.click();
+          } else {
+            trackSearch();
           }
         }
         return;

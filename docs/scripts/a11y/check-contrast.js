@@ -2,8 +2,8 @@
 // Colour-contrast check (axe-core "color-contrast" rule) of every page in a built Jekyll site, at 1440 and 390 px.
 //
 //   cd docs/scripts/a11y && npm ci && npx playwright install chromium
-//   node check-contrast.js ../../_site --base /Spectra            # warn only: always exits 0
-//   node check-contrast.js ../../_site --base /Spectra --strict   # exits 1 when anything fails
+//   node check-contrast.js ../../_site                            # warn only: always exits 0
+//   node check-contrast.js ../../_site --strict                   # exits 1 when anything fails
 //
 // In GitHub Actions each failure is printed as a ::warning annotation, so it shows on the run without failing it.
 
