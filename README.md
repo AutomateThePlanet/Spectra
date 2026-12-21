@@ -1,6 +1,6 @@
 <!-- Banner -->
 <p align="center">
-  <img src="assets/spectra_github_readme_banner.png" alt="SPECTRA" width="100%">
+  <a href="https://spectra.automatetheplanet.com/"><img src="assets/readme/spectra-banner.png" alt="SPECTRA by Automate The Planet: turns your product documentation into manual test cases in your repository" width="100%"></a>
 </p>
 
 <!-- Badges -->
@@ -9,11 +9,11 @@
   <a href="https://github.com/AutomateThePlanet/Spectra/actions/workflows/ci.yml"><img src="https://github.com/AutomateThePlanet/Spectra/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License: Apache 2.0"></a>
   <a href="https://dotnet.microsoft.com/download"><img src="https://img.shields.io/badge/.NET-8.0+-purple" alt=".NET 8.0+"></a>
-  <a href="https://automatetheplanet.github.io/Spectra/"><img src="https://img.shields.io/badge/docs-online-00bcd4" alt="Documentation"></a>
+  <a href="https://spectra.automatetheplanet.com/"><img src="https://img.shields.io/badge/docs-online-00bcd4" alt="Documentation"></a>
 </p>
 
 <p align="center">
-  📖 <strong>Browse the full documentation at <a href="https://automatetheplanet.github.io/Spectra/">automatetheplanet.github.io/Spectra</a></strong>
+  📖 <strong>Browse the full documentation at <a href="https://spectra.automatetheplanet.com/">spectra.automatetheplanet.com</a></strong>
 </p>
 
 <!-- Tagline -->
@@ -85,7 +85,7 @@ When documentation changes, SPECTRA tells you which tests are affected and why �
 update-triage` compares each test's referenced doc sections and criteria with their recorded baseline and groups the
 tests by what changed. The `spectra-update` skill then relinks renamed docs, edits the affected tests group by group,
 re-verifies them with the critic, and acknowledges the rest. See
-[Update tests when your docs change](https://automatetheplanet.github.io/Spectra/keep-tests-up-to-date.html); the full flow with a worked example is in the `USAGE.md` that `spectra init` installs.
+[Update tests when your docs change](https://spectra.automatetheplanet.com/keep-tests-up-to-date.html); the full flow with a worked example is in the `USAGE.md` that `spectra init` installs.
 
 ### Coverage Analysis
 
@@ -275,7 +275,7 @@ SPECTRA is part of the [Automate The Planet](https://www.automatetheplanet.com/)
 | [Skills Integration](docs/skills-integration.md) | Claude Code skills and subagents |
 | [AI Agents](docs/ai-agents.md) | `spectra init --agent`: SPECTRA in Copilot, Cursor, Devin, Codex, Gemini, Antigravity, Kiro, OpenCode |
 | [Usage (Claude Code)](docs/usage.md) | Workflow-by-workflow guide for driving SPECTRA from Claude Code |
-| [Update tests when your docs change](https://automatetheplanet.github.io/Spectra/keep-tests-up-to-date.html) | Bringing tests up to date after a doc change |
+| [Update tests when your docs change](https://spectra.automatetheplanet.com/keep-tests-up-to-date.html) | Bringing tests up to date after a doc change |
 | [Customization](docs/customization.md) | Every customization knob — config, profiles, prompts, palettes |
 | [Testimize Integration](docs/testimize-integration.md) | Optional algorithmic test data optimization (BVA / EP / pairwise / ABC) |
 | [Execution Agents](docs/execution-agents.md) | Driving test execution with `spectra run` |
